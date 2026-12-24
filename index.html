@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Órale Mexican Spanish</title>
-<meta name="claude:search" content="A game-style course in Mexican Spanish and slang, similar in spirit to Duolingo. A short level check places learners at the right lesson, then they follow eight units from greetings to sayings, pass checkpoints, keep a streak, spend gems and finish daily challenges. Every finished lesson ends with an axolotl mascot smashing a different piñata full of candy. Cinematic volcano and marigold scenery with drifting clouds, trumpets, 54 lotería cards to collect, and everyday conversations with Chilaquil. Also a phrasebook and language learning app.">
+<meta name="claude:search" content="A game-style course in Mexican Spanish and slang, similar in spirit to Duolingo. A short level check places learners at the right lesson, then they follow eight units from greetings to sayings, pass checkpoints, keep a streak, spend gems and finish daily challenges. Every finished lesson ends with an axolotl mascot smashing a different piñata full of candy. Cinematic volcano and marigold scenery with drifting clouds, winter snow, trumpets, 54 lotería cards to collect, and everyday conversations with Chilaquil. Also a phrasebook and language learning app.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Learn Mexican Spanish and slang with Chilaquil the axolotl: short lessons, everyday conversations, piñatas and lotería cards.">
 <meta name="theme-color" content="#d6006f">
@@ -732,7 +732,7 @@ function openPack(){const T=++smashId,{i,dup}=S.card,r=rar(i),P=$('#play');P.scr
 const banner=`<svg class="flags" viewBox="0 0 1200 66" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><path d="M0 2h1200" stroke="#4a2a1a" stroke-width="2"/>${['#d6006f','#5a1a86','#fff8ea','#006a72','#e4570b','#d6006f','#5a1a86','#fff8ea','#006a72','#e4570b','#d6006f','#5a1a86'].map((c,i)=>`<g transform="translate(${i*100+6} 2)"><path fill-rule="evenodd" d="M0 0h88v42l-11 12-11-12-11 12-11-12-11 12-11-12-11 12L0 42zM44 12l9 9-9 9-9-9zM16 14l6 7-6 7-6-7zM72 14l6 7-6 7-6-7zM30 36l3 3-3 3-3-3zM58 36l3 3-3 3-3-3z" fill="${c}" opacity=".93"/><path d="M0 0h88v7H0z" fill="#0003"/><path d="M20 0h14v44l-5 5-9-8z" fill="#fff" opacity=".14"/></g>`).join('')}</svg>`;
 /* The view: a snow-capped volcano over a lake and a marigold field, painted live by the graphics chip.
    One canvas is shared by the home and lesson-end screens. Without WebGL a plain sky gradient shows. */
-const FRAG=`precision highp float;uniform vec2 R;uniform float T;uniform vec4 F;
+const FRAG=`precision highp float;uniform vec2 R;uniform float T,SN;uniform vec4 F;
 const float H=.36;
 float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),f.x),f.y);}
@@ -743,18 +743,26 @@ vec3 sky(vec2 p,float a){float t=max(0.,(p.y-H)/(1.-H));vec2 s=sun(a);float ds=l
  c+=vec3(1.,.62,.26)*exp(-ds*3.)*.42+vec3(1.,.86,.6)*exp(-ds*13.)*.75;
  vec2 ld=normalize(s-p+vec2(0.,.12));
  // high thin cloud in perspective
- float z=1./(t*.95+.24);vec2 q=vec2((p.x-a*.5)*z*1.05+T*.04,z*1.7+T*.003);
+ float z=1./(t*.95+.24);vec2 q=vec2((p.x-a*.5)*z*1.05-T*.05,z*1.7+T*.004);
  float w=fbm(q*.8+vec2(T*.006,4.)),d=fbm(q*1.35+w*.9),e=fbm((q+vec2(ld.x,-ld.y)*.13)*1.35+w*.9);
  float m=smoothstep(.5,.74,d),l=clamp(.6+(d-e)*3.6-(d-.6)*.6,0.,1.);
- c=mix(c,mix(vec3(.62,.6,.74),vec3(1.,.95,.87),l)+vec3(1.,.6,.25)*exp(-ds*4.)*.3,m*.82*smoothstep(.1,.3,t));
+ c=mix(c,mix(vec3(.62,.6,.74),vec3(1.,.95,.87),l)+vec3(1.,.6,.25)*exp(-ds*4.)*.3,m*.34*smoothstep(.1,.3,t));
  // billowing cumulus towers rising behind the mountains
- vec2 b=vec2(p.x*2.1-T*.011,p.y*2.7-T*.002);float wb=fbm(b*1.3+9.);b+=(wb-.5)*.5;
- float hgt=(p.y-H)*1.05,base=n(vec2(p.x*1.5-T*.008,7.))*.34;
+ vec2 b=vec2(p.x*2.1-T*.03,p.y*2.7-T*.004);float wb=fbm(b*1.3+9.);b+=(wb-.5)*.5;
+ float hgt=(p.y-H)*1.05,base=n(vec2(p.x*1.5-T*.0214,7.))*.34;
  float d1=0.,d2=0.;
- for(int i=0;i<2;i++){float f=float(i);vec2 b2=b+ld*.136*f;float dd=fbm(b2*1.25)+.3*(.5-abs(fbm(b2*3.4+2.)-.5)*2.)-(hgt+ld.y*.051*f)*1.25+base;if(i==0)d1=dd;else d2=dd;}
+ for(int i=0;i<2;i++){float f=float(i);vec2 b2=b+ld*.136*f;float dd=fbm(b2*1.25)+.3*(.5-abs(fbm(b2*3.4+2.)-.5)*2.)-(hgt+ld.y*.051*f)*2.5+base;if(i==0)d1=dd;else d2=dd;}
  float k=smoothstep(.36,.43,d1),lt=clamp(.42+(d1-d2)*2.6,0.,1.),edge=1.-smoothstep(.36,.52,d1);
  vec3 cu=mix(vec3(.5,.47,.63),vec3(1.,.9,.78),lt);cu=mix(cu,vec3(1.,.82,.62),.5*(1.-smoothstep(0.,.3,t)));cu+=vec3(1.,.7,.36)*edge*exp(-ds*2.4)*.6;
- return mix(c,cu,k*.96*smoothstep(0.,.05,t));}
+ c=mix(c,cu,k*.96*smoothstep(0.,.05,t));
+ // separate clouds, far to near, each with its own size, height and speed; they wrap around the edges
+ for(int i=0;i<6;i++){float f=float(i),r1=h(vec2(f,3.7)),sz=(.115+.021*f+.035*r1)*clamp(.36+.3*a,.6,1.),w=a+3.4*sz,v=.026+.0085*f+.008*r1;
+  vec2 u=(p-vec2(mod(fract(f*.618+.12)*w+T*v,w)-1.7*sz,.86-.045*f+.08*(r1-.5)))/sz;
+  if(abs(u.x)<1.7&&abs(u.y)<1.){vec2 o=vec2(f*17.3+T*.012,f*5.1);float e1=0.,e2=0.;
+   for(int j=0;j<2;j++){vec2 x=u+ld*.24*float(j);float g=1.-length(x*vec2(.62,x.y<0.?2.3:1.15)),y=g+(fbm(x*1.5+o)-.5)*1.5+(.5-abs(fbm(x*3.6+o)-.5)*2.-.2)*.22;if(j==0)e1=y;else e2=y;}
+   float q=smoothstep(.12,.42,e1)*smoothstep(1.7,1.25,abs(u.x))*smoothstep(1.,.75,abs(u.y)),li=clamp(.62+(e1-e2)*.75+u.y*.22,0.,1.);
+   c=mix(c,mix(vec3(.6,.58,.72),vec3(1.,.95,.87),li)+vec3(1.,.66,.32)*(1.-smoothstep(.12,.6,e1))*exp(-ds*2.4)*.45,q*.94);}}
+ return c;}
 vec4 peak(vec2 p,float X,float ht,float w,float hz,float sn){float d=p.x-X,k=abs(d)/w;
  float ridge=H-.01+ht*pow(max(0.,1.-k),1.65)+(fbm(vec2(p.x*11.+X,3.))-.5)*.035*(1.-.6*k);
  float dy=max(0.,H+ht+.02-p.y),wb=fbm(p*9.+X);float an=d/(dy+.05);
@@ -771,6 +779,7 @@ vec3 view(vec2 p,float a){vec3 c=sky(p,a);float X=a*.56;
   float tx=fbm(p*vec2(55.,75.)*(1.+f*.6)+f*5.),sh=fbm(vec2(p.x*7.+f*3.,p.y*16.));
   vec3 g=mix(vec3(.07,.17,.13),vec3(.62,.55,.17),clamp(tx*.75+sh*.75-.42,0.,1.));
   g=mix(g,vec3(.8,.74,.74),.6-.25*f);g=mix(g,vec3(1.,.84,.64),.45*(1.-smoothstep(0.,.05,p.y-H)));
+  g=mix(g,vec3(.86,.9,1.),SN*.72*smoothstep(.3,.62,tx*.6+sh*.6));
   c=mix(c,g,1.-smoothstep(-.0015,.0015,p.y-r));}
  return c;}
 void main(){vec2 p=gl_FragCoord.xy/R.y;float a=R.x/R.y;vec3 c;
@@ -810,7 +819,7 @@ void main(){vec2 p=gl_FragCoord.xy/R.y;float a=R.x/R.y;vec3 c;
     vec2 u=(p-q)/z;u.y*=1.18;float r=length(u),an=atan(u.y,u.x),rd=.3+.06*e+.022*sin(an*10.+e*20.);
     {float x=min(r/rd,1.);float pt=.5+.5*sin(an*(8.+floor(x*4.)*3.)+floor(x*4.)*2.4+e*9.),rg=fract(x*4.);
      float sh=(.42+.58*rg)*(.72+.28*pt)*(1.08-.3*x)+dot(u,vec2(-.5,.75))*.75;
-     vec3 fl=mix(vec3(.6,.13,.01),mix(vec3(1.15,.4,.01),vec3(1.2,.64,.05),e),clamp(sh*1.15,0.,1.))+vec3(1.,.55,.15)*smoothstep(.55,1.,x)*max(0.,dot(u/rd,normalize(vec2(-.6,.8))))*.45;fl=mix(fl,vec3(.62,.62,.5),.28*(1.-f));
+     vec3 fl=mix(vec3(.6,.13,.01),mix(vec3(1.15,.4,.01),vec3(1.2,.64,.05),e),clamp(sh*1.15,0.,1.))+vec3(1.,.55,.15)*smoothstep(.55,1.,x)*max(0.,dot(u/rd,normalize(vec2(-.6,.8))))*.45;fl=mix(fl,vec3(.62,.62,.5),.28*(1.-f));fl=mix(fl,vec3(.95,.98,1.1),SN*.8*smoothstep(.05,.75,dot(u/rd,vec2(-.25,.95))+(e-.5)*.7));
      c*=1.-.22*(1.-smoothstep(rd,rd+.12,r))*ed*on;c=mix(c,fl,(1.-smoothstep(rd-.05-.13*f*f*f,rd,r))*on);}}}}
  // light shafts, sun bloom, warm haze over the lake, then a film-style tone curve and vignette
  vec2 s=sun(a),dv=p-s;float ds=length(dv),an=atan(dv.y,dv.x);
@@ -819,8 +828,16 @@ void main(){vec2 p=gl_FragCoord.xy/R.y;float a=R.x/R.y;vec3 c;
  c=mix(c,vec3(1.,.8,.58),.3*exp(-abs(p.y-H-.015)*15.)*exp(-abs(dv.x)*.8));
  c=pow(max(c,0.),vec3(2.2))*1.02;c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);c=pow(clamp(c,0.,1.),vec3(1./2.2));
  float lu=dot(c,vec3(.3,.59,.11));c=mix(vec3(lu),c,1.32);c=mix(c,c*c*(3.-2.*c),.3);vec2 vg=gl_FragCoord.xy/R-.5;c*=1.-dot(vg,vg)*.32;
+ // winter: cooler light and snow in five depths, near flakes bigger and faster
+ if(SN>.0){c=mix(c,c*vec3(.74,.84,.98)+vec3(0.,.005,.02),.85);
+  for(int i=0;i<5;i++){float f=float(i),z=30.-5.2*f;vec2 g=p*z+vec2(-T*(.35+.12*f)+sin(T*.35+f*2.)*.5,0.);float k=floor(g.x);
+   g.y+=T*(1.7+.12*f)*(.8+.4*h(vec2(k,f+3.)))+h(vec2(k,f))*40.;vec2 id=vec2(k,floor(g.y));float e=h(id+f*31.);
+   vec2 d=fract(g)-.5-vec2((e-.5)*.5+sin(T*1.3+e*40.)*.12,(h(id+f*31.+9.)-.5)*.5);float s=.07+.07*h(id+f*7.);
+   c=mix(c,vec3(1.),(1.-smoothstep(s*.35,s*1.15,length(d)))*step(.52,e)*(.65+.08*f));}}
  c+=(h(gl_FragCoord.xy+fract(T)*91.)-.5)*.012;gl_FragColor=vec4(c,1.);}`;
-const land=(()=>{const cv=document.createElement('canvas');cv.className='land';cv.setAttribute('aria-hidden','true');let gl,uR,uT,uF,fish={x:0,y:.27,d:1,t:-1e5},leap=0,raf=0,last=0,seen=true,q=1,slow=0;
+// It snows from December to February, by the device's own date
+const winter=()=>[11,0,1].includes(new Date().getMonth())?1:0;
+const land=(()=>{const cv=document.createElement('canvas');cv.className='land';cv.setAttribute('aria-hidden','true');let gl,uR,uT,uF,uS,fish={x:0,y:.27,d:1,t:-1e5},leap=0,raf=0,last=0,seen=true,q=1,slow=0;
  let ready=false;
  // Prepared in the background: the first compile can take seconds on some PCs, so never wait on it
  function setup(){try{gl=cv.getContext('webgl',{antialias:false,alpha:false,powerPreference:'low-power'});if(!gl)return;
@@ -829,7 +846,7 @@ const land=(()=>{const cv=document.createElement('canvas');cv.className='land';c
   gl.linkProgram(pr);
   const poll=()=>{if(!gl)return;if(par&&!gl.getProgramParameter(pr,par.COMPLETION_STATUS_KHR))return setTimeout(poll,120);
    if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){console.warn('Landscape off: '+gl.getProgramInfoLog(pr));gl=null;return}
-   gl.useProgram(pr);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const at=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(at);gl.vertexAttribPointer(at,2,gl.FLOAT,false,0,0);uR=gl.getUniformLocation(pr,'R');uT=gl.getUniformLocation(pr,'T');uF=gl.getUniformLocation(pr,'F');ready=true;cv.classList.add('on');go()};
+   gl.useProgram(pr);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const at=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(at);gl.vertexAttribPointer(at,2,gl.FLOAT,false,0,0);uR=gl.getUniformLocation(pr,'R');uT=gl.getUniformLocation(pr,'T');uF=gl.getUniformLocation(pr,'F');uS=gl.getUniformLocation(pr,'SN');ready=true;cv.classList.add('on');go()};
   setTimeout(poll,60)}catch(e){gl=null}}
  cv.addEventListener('webglcontextlost',()=>{gl=null;cv.remove()});
  const t0=performance.now()-6e4;
@@ -840,9 +857,9 @@ const land=(()=>{const cv=document.createElement('canvas');cv.className='land';c
    const o=hide.reduce((k,q)=>k+Math.max(0,Math.min(r,q.right)-Math.max(l,q.left))*Math.max(0,Math.min(m,q.bottom)-Math.max(u,q.top)),0)/((r-l)*(m-u));if(o<best){best=o;x=X;y=Y}}while(best>.04&&++n<24);
   fish={x,y,d:Math.random()<.5?-1:1,t:now};leap=now+2600+Math.random()*5400}
  function draw(now){if(!ready||!gl||!cv.isConnected)return;const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;const k=Math.min(devicePixelRatio||1,2,1500/w)*q,W=Math.round(w*k),Hh=Math.round(h*k);if(cv.width!=W||cv.height!=Hh){cv.width=W;cv.height=Hh}
-  gl.viewport(0,0,W,Hh);gl.uniform2f(uR,W,Hh);gl.uniform1f(uT,(now-t0)/1000);gl.uniform4f(uF,fish.x,fish.y,party()?Math.max(0,(now-fish.t)/1000):9,fish.d);gl.drawArrays(gl.TRIANGLES,0,3)}
+  gl.viewport(0,0,W,Hh);gl.uniform2f(uR,W,Hh);gl.uniform1f(uT,(now-t0)/1000);gl.uniform1f(uS,winter());gl.uniform4f(uF,fish.x,fish.y,party()?Math.max(0,(now-fish.t)/1000):9,fish.d);gl.drawArrays(gl.TRIANGLES,0,3)}
  // About 24 frames a second; drops resolution if the device can't keep up, and rests when out of sight
- function loop(now){raf=0;if(!ready||!gl||!cv.isConnected||!seen||document.hidden)return;const gap=now-last;if(gap>=32){if(last&&gap<1000){slow=gap>75?slow+1:Math.max(0,slow-1);if(slow>8&&q>.4){q*=.75;slow=0}}last=now;if(!leap)leap=now+1500;else if(now>leap)party()&&jump(now);draw(now)}if(party())raf=requestAnimationFrame(loop)}
+ function loop(now){raf=0;if(!ready||!gl||!cv.isConnected||!seen||document.hidden)return;const gap=now-last;if(gap>=32){if(last&&gap<1000){slow=gap>75?slow+1:Math.max(0,slow-1);if(slow>8&&q>.4){q*=.75;slow=0}}last=now;if(!leap)leap=now+1500;else if(now>leap)party()&&jump(now);draw(now)}raf=requestAnimationFrame(loop)}
  const go=()=>{last=0;if(!raf)raf=requestAnimationFrame(loop)};
  const io=new IntersectionObserver(e=>{seen=e.at(-1).isIntersecting;if(seen)go()}),ro=new ResizeObserver(()=>{draw(performance.now());go()});io.observe(cv);ro.observe(cv);document.addEventListener('visibilitychange',go);
  setTimeout(setup,30);
@@ -947,7 +964,7 @@ const stats=()=>`<span aria-label="${streak()} day streak">${IC.flame}${streak()
 const reg=w=>w.f=='v'?'<span class="tag v">Vulgar</span>':w.f=='f'?'<span class="tag">Friends only</span>':'';
 const snd=id=>`<button class="snd" data-a="say" data-v="${id}" aria-label="Listen">${IC.snd}</button>`;
 function learn(){const n=next(),nu=n&&COURSE[n.u];
- return `<div class="hero">${banner}<div class="wrap"><div class="txt"><h1>${Object.keys(s.done).length||Object.keys(s.cp).length?'¿Listo?':'Mexican Spanish, slang included'}</h1><p>${n?(n.l==4?`Next: the “${nu.t}” checkpoint`:`Next: ${nu.L[n.l][0]}, lesson ${n.l+1} of 4 in “${nu.t}”`):'You finished the whole course. Keep it fresh with practice.'}</p><button class="btn" data-a="${n?'go':'practice'}" ${n?`data-u="${n.u}" data-l="${n.l}"`:''}>${n?(n.l==4?'Take the checkpoint':'Start lesson'):'Practice'}</button>${began()&&!s.placed&&n?'<div style="margin-top:14px"><button class="btn gold" data-a="level">Too easy? Find my level</button></div>':''}${calm.matches&&s.set.party==null?'<div style="margin-top:14px"><button class="btn alt" data-a="move">Turn on moving clouds</button></div>':''}</div>${pet()}</div></div>`+
+ return `<div class="hero">${banner}<div class="wrap"><div class="txt"><h1>${Object.keys(s.done).length||Object.keys(s.cp).length?'¿Listo?':'Mexican Spanish, slang included'}</h1><p>${n?(n.l==4?`Next: the “${nu.t}” checkpoint`:`Next: ${nu.L[n.l][0]}, lesson ${n.l+1} of 4 in “${nu.t}”`):'You finished the whole course. Keep it fresh with practice.'}</p><button class="btn" data-a="${n?'go':'practice'}" ${n?`data-u="${n.u}" data-l="${n.l}"`:''}>${n?(n.l==4?'Take the checkpoint':'Start lesson'):'Practice'}</button>${began()&&!s.placed&&n?'<div style="margin-top:14px"><button class="btn gold" data-a="level">Too easy? Find my level</button></div>':''}</div>${pet()}</div></div>`+
  COURSE.map((U,u)=>{const c=BG[u%4],g=c=='#ffb81c',o=open(u),full=[0,1,2,3].filter(l=>s.done[u+'-'+l]).length;
  return `<section class="unit${g?' g':''}" id="unit${u}" style="background:${c}${g?';color:#2a0f33':''}">${u<7?pico(c):''}<div class="wrap"><div class="info">${lot(u,!s.cp[u])}<div><b>Unit ${u+1}</b><h2 lang="es">${U.t}</h2><p>${U.g}</p>${s.cp[u]?`<b>Badge won</b>`:o&&full<4?`<button class="link" data-a="go" data-u="${u}" data-l="4">${s.skip[u+'-4']?'Skipped. Pass the checkpoint to win the badge':'Know this already? Test out'}</button>`:!o?`<b>Pass the unit ${u} checkpoint to unlock</b>`:''}</div></div>
  <ol class="path">${[...U.L.map(x=>x[0]),'Checkpoint'].map((t,l)=>{const cp=l==4,d=cp?s.cp[u]:s.done[u+'-'+l],ok=cp?o:can(u,l),now=n&&n.u==u&&n.l==l;
@@ -968,7 +985,7 @@ function rewards(){const won=Object.keys(s.cp).length;
  <div class="shop"><div><h3>Refill hearts</h3><p>One heart also returns every 30 minutes.</p></div><button class="btn gold" data-a="buy" data-v="hearts" ${s.gems<40||s.hearts>=MAX?'disabled':''}>40 gems</button></div>
  <div class="shop"><div><h3>Streak freeze</h3><p>Covers one missed day. You hold ${s.freeze} of 2.</p></div><button class="btn gold" data-a="buy" data-v="freeze" ${s.gems<60||s.freeze>=2?'disabled':''}>60 gems</button></div>
  ${Object.keys(HN).map(h=>`<div class="shop"><div><h3>${HN[h][0]}</h3><p>For Chilaquil, your axolotl.</p></div>${s.own.includes(h)?`<button class="btn alt" data-a="wear" data-v="${h}">${s.hat==h?'Take off':'Wear'}</button>`:`<button class="btn gold" data-a="buy" data-v="${h}" ${s.gems<HN[h][1]?'disabled':''}>${HN[h][1]} gems</button>`}</div>`).join('')}</div>
- <div><h2>Settings</h2>${WEB&&!installed()?`<div class="set"><span style="flex:1"><b>Put Órale on your home screen</b><p>${installer?'It opens like any other app and works offline.':/iPhone|iPad/.test(navigator.userAgent)?'In Safari, tap Share, then Add to Home Screen.':'Open your browser’s menu and choose Install or Add to Home screen.'}</p></span>${installer?'<button class="btn" data-a="install">Install</button>':''}</div>`:''}${[['hearts','Play with hearts','Turn off for unlimited mistakes.'],['sound','Sound effects','Chimes, trumpets, applause and spoken praise.'],['party','Animations','Drifting clouds, piñata smash and flying candy.'],['slow','Slow voice','Speaks each phrase more slowly.']].map(([k,t,p])=>`<label class="set"><input type="checkbox" id="set-${k}" data-set="${k}" ${(k=='party'?party():s.set[k])?'checked':''}><span><b>${t}</b><p>${p}</p></span></label>`).join('')}
+ <div><h2>Settings</h2>${WEB&&!installed()?`<div class="set"><span style="flex:1"><b>Put Órale on your home screen</b><p>${installer?'It opens like any other app and works offline.':/iPhone|iPad/.test(navigator.userAgent)?'In Safari, tap Share, then Add to Home Screen.':'Open your browser’s menu and choose Install or Add to Home screen.'}</p></span>${installer?'<button class="btn" data-a="install">Install</button>':''}</div>`:''}${[['hearts','Play with hearts','Turn off for unlimited mistakes.'],['sound','Sound effects','Chimes, trumpets, applause and spoken praise.'],['party','Animations','Piñata smash, flying candy and leaping fish.'],['slow','Slow voice','Speaks each phrase more slowly.']].map(([k,t,p])=>`<label class="set"><input type="checkbox" id="set-${k}" data-set="${k}" ${(k=='party'?party():s.set[k])?'checked':''}><span><b>${t}</b><p>${p}</p></span></label>`).join('')}
  <div class="set"><span><b>Voice</b><p>${voice?(/MX|419|US/i.test(voice.lang)?'Using a Latin American Spanish voice.':'Using a Spanish voice, but not a Mexican one. In Windows, add “Spanish (Mexico)” under Time & language, Speech.'):TTS?'Using a Claude voice, because this device has no Spanish one.':'No Spanish voice found. In Windows, add “Spanish (Mexico)” under Time & language, Speech, or open this in Microsoft Edge.'}</p></span></div>
  <div class="set"><span><b>Progress: ${s.xp} XP</b><p>${where}</p></span></div><button class="link" data-a="level" style="margin:10px 24px 0 0">Retake the level check</button><button class="link" data-a="reset" style="margin-top:10px">Start over</button></div></div></div></section>`}
 function render(){regen();const v=view(),left=quests().some(q=>q.v>=q.n&&!q.got);
@@ -1237,7 +1254,7 @@ const act={
  give:e=>{const i=+e.dataset.v;if(!give(i))return;toast('Thank you! 10 hearts added. You have '+s.hearts+'.');if(S){$('#pr').innerHTML='<button class="btn" id="go" data-a="home">Continue</button>';return}render();if($('#dlg').open)cardBox(i)},
  givelow:()=>{if(!give(spare()[0]))return;$('#dlg').close();toast('Card donated. You have '+s.hearts+' hearts.');if(S){S.dead=false;check()}else render()},
  install:()=>{installer?.prompt();installer=null;render()},
- move:()=>{s.set.party=true;save();render();toast('Animations are on. Change this in Rewards, under Settings.')},level:()=>level(false),lv:e=>{const u=LEVELS[+e.dataset.i][2];if(u<0){S.best={u:0,l:0};return place(0,0)}S.stage='q';probe(u)},dunno:()=>answer(false),
+ level:()=>level(false),lv:e=>{const u=LEVELS[+e.dataset.i][2];if(u<0){S.best={u:0,l:0};return place(0,0)}S.stage='q';probe(u)},dunno:()=>answer(false),
  at:e=>{const u=+e.dataset.i;S.at=u==S.best.u?{...S.best}:{u,l:0};intro();$(`.picku [data-i="${u}"]`).focus()},place:()=>place(S.at.u,S.at.l),begin:()=>{$('#dlg').open&&$('#dlg').close();place(0,0)},
  guided:e=>{ctl?.abort();talkStart(+e.dataset.i,'g')},chat:e=>SAM?(ctl?.abort(),talkStart(+e.dataset.i,'c')):toast('Still connecting to Claude. Try again in a moment.'),send,fin:talkEnd,again:()=>{if(!S.busy)reply()},
  tr:e=>{const P=$('#play'),y=P.scrollTop;S.log[+e.dataset.i].tr=1;talkPaint();P.scrollTop=y},hearm:e=>say(S.log[+e.dataset.i].es),saymodel:()=>say(S.mode=='g'?TALK[S.c].g[S.i].ans:S.idea.es),
