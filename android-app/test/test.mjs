@@ -51,9 +51,10 @@ if (voice) check('speaks', await js(`Capacitor.nativePromise('OraleSpeech','spea
 console.log('speech input offered', await js(`Capacitor.nativePromise('OraleSpeech','canListen').then(r=>r.ok)`));
 
 check('level check is showing', await js(`!document.querySelector('#play').hidden`));
-await js(`document.querySelector('[data-a=begin]')?.click()`);
+await js(`document.querySelector('[data-a=lv][data-i="0"]').click()`);
 await wait(2000);
-if (await js(`!!document.querySelector('#play [data-a=quit]') && !document.querySelector('#play').hidden`)) {
+check('a first lesson starts', await js(`!!document.querySelector('#play [data-a=check]')`));
+{
   shot('lesson');
   await back();
   check('back asks before leaving a lesson', await js(`document.querySelector('#dlg').open`));

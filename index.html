@@ -968,9 +968,9 @@ function trumpet(f,t,d,v=.1){t+=ac.currentTime;const g=ac.createGain(),lp=ac.cre
 const FAN=[[0,.1,[392,330]],[.13,.1,[523,392]],[.26,.1,[659,523]],[.39,.27,[784,659]],[.72,.11,[659,523]],[.88,.85,[784,659,523]]],
  BIG=[[.88,.24,[784,659]],[1.16,.1,[880,698]],[1.29,.1,[988,784]],[1.42,1.100,[1047,784,659]]];
 const fx={
- good:n=>{const f=[784,831,880,932,988,1047][Math.min(n,6)-1]||784;[[f,0],[f*1.5,.11]].forEach(([x,a])=>{note(x,a,.5,.26);note(x*2,a,.35,.1,'triangle');note(x*3,a,.12,.05)});if(n&&n%5==0)sparkle(.24)},
+ good:()=>[[784,0],[1176,.11]].forEach(([x,a])=>{note(x,a,.5,.26);note(x*2,a,.35,.1,'triangle');note(x*3,a,.12,.05)}),
  bad:()=>[[494,0,.16],[370,.14,.3]].forEach(([f,a,d])=>{note(f,a,d,.2,'triangle',f*.96);note(f*2,a,d*.7,.07)}),
- pair:n=>{const f=[523,587,659,784,1047][n-1]||523;marimba(f);marimba(f*2,.07,.12)},
+ pair:()=>{marimba(659);marimba(1318,.07,.12)},
  tap:()=>marimba(440,0,.09),
  coin:()=>{note(988,0,.12,.13,'triangle');note(1319,.08,.5,.15,'triangle');sparkle(.12)},
  whack:()=>{note(190,0,.16,.5,'sine',70);noise(0,.09,.7,1100)},
@@ -1114,7 +1114,7 @@ function check(){const q=cur();if(S.end)return;if(S.kind=='place'){if(S.sel!=nul
  S.msg=[ok?PRAISE[Math.random()*PRAISE.length|0]:c?`Better: ${c[1]}`:'Not quite',note+ans];if(ok&&S.combo>=3)S.msg[0]+=` ${S.combo} in a row!`;const wow=ok&&S.combo%5==0?S.msg[0].split('!')[0]+'! ':'';
  if(ok&&S.kind=='earn'&&++S.got%2==0&&s.hearts<MAX){s.hearts++;S.won1=true;S.msg[0]+=' +1 heart';if(s.hearts==MAX)S.msg[0]+='. All full!'}else S.won1=false;
  if(!re)count(ok);else if(ok&&S.kind=='cp'&&!q.r)S.right++;
- if(ok){play('good',S.combo);if(S.won1)setTimeout(()=>play('coin'),260)}else{play('bad');
+ if(ok){play('good');if(S.won1)setTimeout(()=>play('coin'),260)}else{play('bad');
   if(S.kind!='cp'){const r=q.t=='tiles'?{...tiles(q.id),r:1}:{...q,r:1,o:q.o&&mix(q.o)};S.steps.push(r)}
   if(S.kind=='lesson'&&s.set.hearts&&!q.r){if(s.hearts==MAX)s.hAt=Date.now();s.hearts=Math.max(0,s.hearts-1);if(!s.hearts)S.dead=true}}
  save();paint();const me=S,at=S.i;if(ok)setTimeout(()=>{if(S!==me||S.i!=at||S.st!='good')return;if(w&&q.t!='hear'&&voice)say((s.set.sound?wow:'')+w.say);else if(wow)cheer(wow)},s.set.sound?520:0)}
@@ -1248,7 +1248,7 @@ function send(){const a=$('#ans'),t=a.value.trim();if(!t||S.busy)return;micOff()
  if(S.mode=='c'){S.log.push({me:1,es:t});S.said++;S.show=false;a.value='';play('tap');return reply()}
  const q=c.g[S.i];S.yay=S.oops=false;
  if(!fits(t,q.need)){S.tries++;S.run=0;S.oops=true;S.note=S.show?'Close. Copy the line above, then send it.':S.tries>1?'Not yet. Tap these words in the right order.':'Not quite. Try again, or ask for the words.';if(S.tries>1&&!S.hint)S.hint=words6(q);play('bad');talkPaint();a.select();return}
- a.value='';S.log.push({me:1,es:t,fix:norm(t)==norm(q.ans)?null:{es:q.ans,en:'Another natural way to say it'}});if(!S.show)S.solo++;S.run++;S.yay=true;S.tries=0;S.hint=null;S.show=false;S.i++;play('good',S.run);
+ a.value='';S.log.push({me:1,es:t,fix:norm(t)==norm(q.ans)?null:{es:q.ans,en:'Another natural way to say it'}});if(!S.show)S.solo++;S.run++;S.yay=true;S.tries=0;S.hint=null;S.show=false;S.i++;play('good');
  S.busy=true;talkPaint();setTimeout(()=>{if(S!==me)return;S.busy=false;hear(S.i<c.g.length?c.g[S.i]:c.bye)},650)}
 const words6=q=>mix(q.ans.split(' ').map(core).filter(Boolean));
 
@@ -1275,7 +1275,7 @@ async function reply(){const me=S,c=TALK[S.c];S.busy=true;S.err=null;S.part='';t
   const mine=S.log.findLast(m=>m.me),fx=str(r.fix?.es);if(fx&&norm(fx)!=norm(mine.es))mine.fix={es:fx,en:str(r.fix.en)};
   const had=S.got.filter(Boolean).length;for(const n of Array.isArray(r.goals)?r.goals:[])if(S.got[n-1]===false)S.got[n-1]=true;const now=S.got.filter(Boolean).length;
   S.idea=str(r.idea?.es)?{es:str(r.idea.es),en:str(r.idea.en)}:null;S.busy=false;S.yay=now>had;
-  if(now>had)play('good',now+1);if(now==S.got.length&&now>had)play('coin');
+  if(now>had)play('good');if(now==S.got.length&&now>had)play('coin');
   S.log.push({es,en:str(r.en),raw:JSON.stringify({es,en:str(r.en),fix:mine.fix||null,goals:S.got.flatMap((x,i)=>x?[i+1]:[]),idea:S.idea})});talkPaint();cheer(es)}
  catch(e){if(S!==me||e?.code=='cancelled')return;S.busy=false;const k=e?.code;S.err=WHY[k]||(['sampling_disabled','not_declared','capability_disabled','capability_removed'].includes(k)?['Free chat isn’t available on this account. Guided conversations still work.',0]:['Chilaquil lost his train of thought.',1]);
   if(k!='refused'&&!S.err[1]){SAM=null;S.off=true}if(k=='refused'){S.log.pop();S.said--}talkPaint()}}
@@ -1292,7 +1292,7 @@ const act={
  resume:()=>{const b=S.back;$('#dlg').open&&$('#dlg').close();SP?.cancel();if(b.kind){S=b;S.dead=false;check()}else start('lesson',...b.go)},
  pick:e=>{const q=cur();S.sel=q.o[+e.dataset.i];paint();$('#go').focus({preventScroll:true})},
  put:e=>{cur().p.push(+e.dataset.i);paint()},unput:e=>{cur().p.splice(+e.dataset.i,1);paint()},
- pair:e=>{const q=cur(),v=e.dataset.v;q.bad=null;if(!q.a||q.a[0]==v[0]){q.a=q.a==v?null:v}else{if(q.a.slice(1)==v.slice(1)){q.ok.push(v.slice(1));play('pair',q.ok.length)}else{q.bad=[q.a,v];play('bad')}q.a=null}if(v[0]=='L'&&voice)say(W[v.slice(1)].say);paint()},
+ pair:e=>{const q=cur(),v=e.dataset.v;q.bad=null;if(!q.a||q.a[0]==v[0]){q.a=q.a==v?null:v}else{if(q.a.slice(1)==v.slice(1)){q.ok.push(v.slice(1));play('pair')}else{q.bad=[q.a,v];play('bad')}q.a=null}if(v[0]=='L'&&voice)say(W[v.slice(1)].say);paint()},
  skip:()=>{if(S.retry)S.retry={};S.steps[S.i]=choice('mean',cur().id);S.sel=null;step()},
  pack:openPack,show:e=>{show=e.dataset.v;render()},card:e=>cardBox(+e.dataset.v),sayc:e=>say(LOT[+e.dataset.v][0]),
  give:e=>{const i=+e.dataset.v;if(!give(i))return;toast('Thank you! 10 hearts added. You have '+s.hearts+'.');if(S){$('#pr').innerHTML='<button class="btn" id="go" data-a="home">Continue</button>';return}render();if($('#dlg').open)cardBox(i)},
