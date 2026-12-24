@@ -2,6 +2,7 @@
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 
+setTimeout(() => { console.log('FAIL  took longer than 8 minutes'); process.exit(1); }, 480000).unref();
 const ID = 'io.github.smoothvisuals.orale';
 const adb = (...a) => execFileSync('adb', a, { maxBuffer: 1e8 });
 const sh = (...a) => adb('shell', ...a).toString().trim();
@@ -27,6 +28,7 @@ async function connect() {
       ws.onmessage = m => { const d = JSON.parse(m.data); waiting.get(d.id)?.(d); };
       return expression => new Promise((ok, no) => {
         const k = ++id;
+        setTimeout(no, 60000, new Error('No answer from the page: ' + expression.slice(0, 80)));
         waiting.set(k, d => (d.result?.exceptionDetails ? no(new Error(JSON.stringify(d.result.exceptionDetails))) : ok(d.result?.result?.value)));
         ws.send(JSON.stringify({ id: k, method: 'Runtime.evaluate', params: { expression, awaitPromise: true, returnByValue: true, userGesture: true } }));
       });
@@ -39,7 +41,7 @@ adb('install', '-r', 'app/test.apk');
 adb('logcat', '-c');
 open();
 let js = await connect();
-await wait(6000);
+await wait(15000);
 shot('first-launch');
 console.log('web view', await js(`navigator.userAgent.match(/Chrome\\/(\\d+)/)[1]`));
 check('phone features connected', await js(`!!window.ORALE?.back && !!window.Capacitor?.isNativePlatform?.()`));
