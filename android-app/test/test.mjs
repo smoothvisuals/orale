@@ -1,6 +1,6 @@
 // Runs the installed app on an emulator: the debug build is driven from inside, the release build is opened and photographed.
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, statSync, writeFileSync } from 'node:fs';
 
 setTimeout(() => { console.log('FAIL  took longer than 8 minutes'); process.exit(1); }, 480000).unref();
 const ID = 'io.github.smoothvisuals.orale';
@@ -70,13 +70,13 @@ check('a first lesson starts', await js(`!!document.querySelector('#play [data-a
 check('main screen', await js(`!document.querySelector('#app').hidden`));
 shot('learn');
 await js(`document.querySelector('#mode').click()`);
-await wait(1500);
+await wait(5000);
 shot('learn-dark');
 check('dark mode switches on', await js(`document.documentElement.dataset.mode=='dark' && getComputedStyle(document.body).backgroundColor=='rgb(0, 0, 0)'`));
 await js(`document.querySelector('#mode').click()`);
 for (const tab of ['talk', 'flash', 'daily', 'words', 'cards', 'rewards']) {
   await js(`location.hash='${tab}'`);
-  await wait(1200);
+  await wait(3000);
   shot(tab);
   check(`${tab} fits the screen`, await js(`document.documentElement.scrollWidth<=innerWidth`));
 }
@@ -115,4 +115,9 @@ sh('input', 'swipe', '540', '1900', '540', '500', '300'); await wait(2500);
 shot('app-drawer');
 sh('cmd', 'uimode', 'night', 'yes'); open(); await wait(5000);
 shot('release-dark');
+await wait(15000);
+shot('release-dark-later');
+// A blank screen compresses to almost nothing
+check('release build shows its page in dark mode', statSync(`screens/${n}-release-dark-later.png`).size > 80000, `${statSync(`screens/${n}-release-dark-later.png`).size} bytes`);
+if (failed) console.log(adb('logcat', '-d', '-t', '400').toString().split('\n').filter(l => /orale|chromium|Capacitor|WebView/i.test(l)).slice(-60).join('\n'));
 process.exit(failed ? 1 : 0);
