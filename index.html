@@ -220,6 +220,8 @@ nav .ic{display:none}
 .santa .lg{transform-box:fill-box;transform-origin:50% 0;animation:trot .36s ease-in-out infinite alternate}.santa .lg.b{animation-direction:alternate-reverse}.santa .tw{transform-box:fill-box;transform-origin:center;animation:twk .8s ease-in-out infinite alternate}
 @keyframes trot{from{transform:rotate(-20deg)}to{transform:rotate(20deg)}}@keyframes twk{from{transform:scale(.3);opacity:.3}}
 dialog{border:0;border-radius:22px;padding:26px;max-width:min(410px,92vw);background:var(--card);color:var(--ink)}
+.five{display:inline-flex;gap:3px}.five i{display:grid;opacity:.22;filter:grayscale(1)}.five .on,.five .half{opacity:1;filter:none}.five .half{opacity:.55}.five .new{animation:hpop .45s}@keyframes hpop{from{transform:scale(.3)}60%{transform:scale(1.35)}}
+.end>.five{zoom:1.7}dialog .earn{display:block}.earn .five{zoom:1.35;gap:4px;margin-bottom:8px;flex-wrap:nowrap}.earn .opts{display:grid;gap:10px}.earn .opt .lv{flex:1}.earn .alts{margin-top:18px;gap:8px 20px}
 dialog::backdrop{background:#1d0b26b0}
 dialog p{margin:10px 0 18px}dialog div{display:flex;flex-wrap:wrap;gap:12px}
 #toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:11px 19px;border-radius:14px;font-weight:600;z-index:20;width:max-content;max-width:90vw}
@@ -893,12 +895,13 @@ const pico=c=>`<svg class="pico" viewBox="0 0 1200 20" preserveAspectRatio="none
 
 /* ---------- Saved progress ---------- */
 const KEY='orale-v1',MAX=5,REGEN=18e5;
-const fresh=()=>({v:1,epoch:0,at:0,xp:0,gems:30,hearts:MAX,hAt:0,streak:0,last:'',freeze:0,done:{},cp:{},box:{},hist:{},day:{},own:[],hat:'',miles:[],placed:0,skip:{},cards:{},talk:{},set:{hearts:true,sound:true,slow:false}});
+const fresh=()=>({v:1,epoch:0,at:0,xp:0,gems:30,hearts:MAX,hAt:0,streak:0,last:'',freeze:0,done:{},cp:{},box:{},hist:{},day:{},own:[],hat:'',miles:[],placed:0,skip:{},cards:{},talk:{},weak:{},set:{hearts:true,sound:true,slow:false}});
 const N=(x,d=0)=>Number.isFinite(x)?x:d;
 function clean(o){const r=fresh();if(!o||typeof o!='object')return r;
  for(const k of['epoch','at','xp','gems','hAt','streak','freeze','placed'])r[k]=Math.max(0,N(o[k],r[k]));
  r.hearts=Math.min(99,Math.max(0,N(o.hearts,MAX)));for(const k in o.cards||{})if(/^\d+$/.test(k)&&+k<54&&Array.isArray(o.cards[k])){const g=Math.max(0,N(o.cards[k][0])|0);r.cards[k]=[g,Math.min(Math.max(0,g-1),Math.max(0,N(o.cards[k][1])|0))]};if(/^\d{4}-\d\d-\d\d$/.test(o.last))r.last=o.last;
  for(const k in o.talk||{})if(/^[a-z]{3,9}$/.test(k)&&[1,2,3].includes(o.talk[k]))r.talk[k]=o.talk[k];
+ for(const k in o.weak||{})if(/^[0-7]-[0-3]$/.test(k)&&N(o.weak[k])>0)r.weak[k]=Math.min(99,N(o.weak[k]));
  for(const k in o.done||{})if(/^\d-\d$/.test(k))r.done[k]=N(o.done[k],1);
  for(const k in o.cp||{})if(COURSE[k])r.cp[k]=N(o.cp[k],1);
  for(const k in o.skip||{})if(/^[0-7]-[0-4]$/.test(k)&&o.skip[k])r.skip[k]=1;
@@ -988,8 +991,8 @@ const view=()=>['talk','daily','words','cards','rewards'].includes(location.hash
 const stats=()=>`<span aria-label="${streak()} day streak">${IC.flame}${streak()}</span><span aria-label="${s.gems} gems">${IC.gem}${s.gems}</span><span aria-label="${s.set.hearts?s.hearts+' hearts':'Unlimited hearts'}">${IC.heart}${s.set.hearts?s.hearts:'∞'}</span>`;
 const reg=w=>w.f=='v'?'<span class="tag v">Vulgar</span>':w.f=='f'?'<span class="tag">Friends only</span>':'';
 const snd=id=>`<button class="snd" data-a="say" data-v="${id}" aria-label="Listen">${IC.snd}</button>`;
-function learn(){const n=next(),nu=n&&COURSE[n.u];
- return `<div class="hero">${banner}<div class="wrap"><div class="txt"><h1>${Object.keys(s.done).length||Object.keys(s.cp).length?'¿Listo?':'Mexican Spanish, slang included'}</h1><p>${n?(n.l==4?`Next: the “${nu.t}” checkpoint`:`Next: ${nu.L[n.l][0]}, lesson ${n.l+1} of 4 in “${nu.t}”`):'You finished the whole course. Keep it fresh with practice.'}</p><button class="btn" data-a="${n?'go':'practice'}" ${n?`data-u="${n.u}" data-l="${n.l}"`:''}>${n?(n.l==4?'Take the checkpoint':'Start lesson'):'Practice'}</button>${began()&&!s.placed&&n?'<div style="margin-top:14px"><button class="btn gold" data-a="level">Too easy? Find my level</button></div>':''}</div>${pet()}</div></div>`+
+function learn(){const n=next(),nu=n&&COURSE[n.u],out=n&&n.l<4&&s.set.hearts&&s.hearts<1;
+ return `<div class="hero">${banner}<div class="wrap"><div class="txt"><h1>${Object.keys(s.done).length||Object.keys(s.cp).length?'¿Listo?':'Mexican Spanish, slang included'}</h1><p>${out?'You’re out of hearts. Practice your toughest lessons to earn them back, then keep going.':n?(n.l==4?`Next: the “${nu.t}” checkpoint`:`Next: ${nu.L[n.l][0]}, lesson ${n.l+1} of 4 in “${nu.t}”`):'You finished the whole course. Keep it fresh with practice.'}</p><button class="btn" data-a="${out?'earnbox':n?'go':'practice'}" ${n?`data-u="${n.u}" data-l="${n.l}"`:''}>${out?'Earn hearts back':n?(n.l==4?'Take the checkpoint':'Start lesson'):'Practice'}</button>${began()&&!s.placed&&n?'<div style="margin-top:14px"><button class="btn gold" data-a="level">Too easy? Find my level</button></div>':''}</div>${pet()}</div></div>`+
  COURSE.map((U,u)=>{const c=BG[u%4],g=c=='#ffb81c',o=open(u),full=[0,1,2,3].filter(l=>s.done[u+'-'+l]).length;
  return `<section class="unit${g?' g':''}" id="unit${u}" style="background:${c}${g?';color:#2a0f33':''}">${u<7?pico(c):''}<div class="wrap"><div class="info">${lot(u,!s.cp[u])}<div><b>Unit ${u+1}</b><h2 lang="es">${U.t}</h2><p>${U.g}</p>${s.cp[u]?`<b>Badge won</b>`:o&&full<4?`<button class="link" data-a="go" data-u="${u}" data-l="4">${s.skip[u+'-4']?'Skipped. Pass the checkpoint to win the badge':'Know this already? Test out'}</button>`:!o?`<b>Pass the unit ${u} checkpoint to unlock</b>`:''}</div></div>
  <ol class="path">${[...U.L.map(x=>x[0]),'Checkpoint'].map((t,l)=>{const cp=l==4,d=cp?s.cp[u]:s.done[u+'-'+l],ok=cp?o:can(u,l),now=n&&n.u==u&&n.l==l;
@@ -1007,6 +1010,7 @@ function words(){const n=Object.keys(s.box).length,due=Object.values(s.box).filt
 function rewards(){const won=Object.keys(s.cp).length;
  return `<section class="page"><div class="wrap"><h1>Rewards</h1><p>Pass a checkpoint to win its unit badge. You have ${won} of 8.</p><div class="cards">${COURSE.map((_,u)=>lot(u,!s.cp[u])).join('')}</div>
  <div class="two"><div><h2>Shop</h2>
+ <div class="shop"><div><h3>Earn hearts</h3><p>Practice your toughest lessons. Every 2 right answers earn one.</p></div><button class="btn" data-a="earnbox" ${s.set.hearts&&s.hearts<MAX&&Object.keys(s.box).length?'':'disabled'}>Practice</button></div>
  <div class="shop"><div><h3>Refill hearts</h3><p>One heart also returns every 30 minutes.</p></div><button class="btn gold" data-a="buy" data-v="hearts" ${s.gems<40||s.hearts>=MAX?'disabled':''}>40 gems</button></div>
  <div class="shop"><div><h3>Streak freeze</h3><p>Covers one missed day. You hold ${s.freeze} of 2.</p></div><button class="btn gold" data-a="buy" data-v="freeze" ${s.gems<60||s.freeze>=2?'disabled':''}>60 gems</button></div>
  ${Object.keys(HN).map(h=>`<div class="shop"><div><h3>${HN[h][0]}</h3><p>For Chilaquil, your axolotl.</p></div>${s.own.includes(h)?`<button class="btn alt" data-a="wear" data-v="${h}">${s.hat==h?'Take off':'Wear'}</button>`:`<button class="btn gold" data-a="buy" data-v="${h}" ${s.gems<HN[h][1]?'disabled':''}>${HN[h][1]} gems</button>`}</div>`).join('')}</div>
@@ -1031,10 +1035,12 @@ function build(kind,u,l){
  if(kind=='lesson'){const ids=COURSE[u].L[l].ids,st=[];for(const g of[ids.slice(0,3),ids.slice(3)]){g.forEach(id=>st.push({t:'teach',id}));mix(g).forEach((id,i)=>st.push(choice(i==1&&voice?'hear':'mean',id)))}
   const m=mix(ids).slice(0,5);st.push({t:'match',L:m,R:mix(m),ok:[],a:null});mix(ids).forEach(id=>st.push(hard(id)));st.push(sit(u,l));return st}
  if(kind=='cp')return mix([...COURSE[u].L.flatMap(l=>mix(l.ids).slice(0,2)).map(hard),...[0,1,2,3].map(i=>sit(u,i))]);
+ if(kind=='earn'){let ids=seen(u,l).sort((a,b)=>s.box[a][0]-s.box[b][0]);for(const x of toughest())if(ids.length<6)ids.push(...seen(x.u,x.l).filter(i=>!ids.includes(i)));ids=ids.length?ids.slice(0,6):COURSE[u].L[l].ids;
+  const st=mix(ids).map((id,i)=>choice(i==2&&voice?'hear':'mean',id));for(let i=0;st.length<(s.done[u+'-'+l]?9:10);i++)st.push(hard(ids[i%ids.length]));if(st.length<10)st.push(sit(u,l));return st}
  let k=Object.keys(s.box).map(i=>[s.box[i][1]-today()+s.box[i][0]*2+Math.random()*3,i]).sort((a,b)=>a[0]-b[0]).slice(0,8).map(x=>x[1]);
  if(!k.length)k=UW[0].slice(0,6);return mix(k).map((id,i)=>i%4==0?choice(voice&&i?'hear':'mean',id):hard(id))}
-function start(kind,u,l){regen();if(kind=='lesson'&&s.set.hearts&&s.hearts<1)return noHearts();
- S={kind,u,l,steps:build(kind,u,l),i:0,right:0,total:0,combo:0,best:0,st:'ask',sel:null,fresh:0};S.len=S.steps.length;$('#app').hidden=true;$('#play').hidden=false;step()}
+function start(kind,u,l){regen();if(kind=='lesson'&&s.set.hearts&&s.hearts<1)return earnBox(false,[u,l]);
+ S={kind,u,l,steps:build(kind,u,l),i:0,right:0,total:0,combo:0,best:0,got:0,st:'ask',sel:null,fresh:0};S.len=S.steps.length;$('#app').hidden=true;$('#play').hidden=false;step()}
 
 /* ---------- Level check ----------
    A search over units 1 to 7: four questions per unit, one per lesson. Three right moves up, fewer moves down.
@@ -1065,7 +1071,7 @@ function bub(h,m){return `<div class="ask">${pet(m||(S.st=='bad'||S.st=='ask'&&S
 function opts(list,lang){return `<div class="opts">${list.map(([k,t],i)=>`<button class="opt${S.sel===k?' sel':''}${S.st!='ask'?(k===right()?' ok':S.sel===k?' no':''):S.retry?.gone===k?' no gone':''}" data-a="pick" data-i="${i}" ${S.st!='ask'||S.retry?.gone===k?'disabled':''} ${lang?'lang="es-MX"':''}><kbd>${i+1}</kbd>${t}</button>`).join('')}</div>`}
 const right=()=>cur().t=='sit'?1:cur().id;
 function keys(){const q=cur();return q.o||[]}
-function paint(){const q=cur(),w=W[q.id],B=$('#body');$('#ps').innerHTML=S.kind=='lesson'&&s.set.hearts?`<span aria-label="${s.hearts} hearts">${IC.heart}${s.hearts}</span>`:'';
+function paint(){const q=cur(),w=W[q.id],B=$('#body');$('#ps').innerHTML=S.kind=='earn'?five(s.hearts,S.got%2):S.kind=='lesson'&&s.set.hearts?`<span aria-label="${s.hearts} hearts">${IC.heart}${s.hearts}</span>`:'';
  const typed=$('#ans')?.value||'';let h='';
  if(q.t=='teach')h=`<h2>New phrase</h2><div class="teach">${snd(q.id)}<div class="big" lang="es-MX">${w.es}</div><div class="en">${w.en}</div><p>${w.n}</p>${reg(w)}</div>`;
  if(q.t=='mean')h=`<h2>What does this mean?</h2>${bub(`${snd(q.id)}<span lang="es-MX">${w.es}</span>`)}${opts(q.o.map(i=>[i,W[i].en]))}`;
@@ -1082,34 +1088,43 @@ function paint(){const q=cur(),w=W[q.id],B=$('#body');$('#ps').innerHTML=S.kind=
 const norm=t=>strip(t).replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,' ').trim().replace(/\bwey\b/g,'guey');
 function near(a,b){if(Math.abs(a.length-b.length)>1||b.length<6)return false;let i=0;while(i<a.length&&a[i]==b[i])i++;return a.slice(i+1)==b.slice(i+1)||a.slice(i)==b.slice(i+1)||a.slice(i+1)==b.slice(i)}
 function learnt(id,ok){const b=s.box[id];if(!b){S.fresh++;day().words++}const n=b?Math.min(5,Math.max(1,b[0]+(ok?1:-1))):1;s.box[id]=[n,today()+(ok?[0,1,2,4,8,16][n]:0)]}
+// Mistakes per lesson: first-try misses add up, and getting phrases right in practice works them off
+function track(q,ok){const k=q.t=='sit'?q.u+'-'+q.l:W[q.id].u+'-'+W[q.id].l,v=(s.weak[k]||0)+(ok?(S.kind=='lesson'||S.kind=='cp'?0:-.5):1);if(v>0)s.weak[k]=Math.min(99,v);else delete s.weak[k]}
+const seen=(u,l)=>COURSE[u].L[l].ids.filter(i=>s.box[i]),shaky=(u,l)=>seen(u,l).filter(i=>s.box[i][0]<2).length;
+// Lessons the learner has met, hardest first: misses, then weak phrases, then missing stars
+function toughest(){const a=[];COURSE.forEach((U,u)=>U.L.forEach((_,l)=>{const m=seen(u,l),k=u+'-'+l;if(m.length)a.push({u,l,v:(s.weak[k]||0)*1.5+m.reduce((x,i)=>x+(5-s.box[i][0])*.2,0)+(s.done[k]?(3-s.done[k])*.8:0)})}));return a.length?a.sort((x,y)=>y.v-x.v):[{u:0,l:0,v:0}]}
+const five=(n,half)=>`<span class="five" role="img" aria-label="${n} of ${MAX} hearts">${[...Array(MAX)].map((_,i)=>`<i class="${i<n?'on':i==n&&half?'half':''}${S?.won1&&S.st=='good'&&i==n-1?' new':''}">${IC.heart}</i>`).join('')}</span>`;
+function earnBox(mid,go){const d=$('#dlg'),L=toughest().slice(0,3),c=spare()[0],out=s.hearts<1;
+ d.innerHTML=`<div class="earn">${five(s.hearts)}<h2>${out?'Earn your hearts back':'Fill up your hearts'}</h2><p>${out?'No worries, everybody runs out.':'Get a head start.'} Practice a lesson that gave you trouble. Every 2 right answers earn a heart, and mistakes cost nothing.</p><div class="opts">${L.map((x,i)=>{const n=shaky(x.u,x.l);return `<button class="opt" data-a="earn" data-u="${x.u}" data-l="${x.l}"><span class="lv">${COURSE[x.u].L[x.l][0]}<small>${i||L.length<2?'':'Your toughest. '}Unit ${x.u+1}${n?`, ${n} shaky phrase${n>1?'s':''}`:''}</small></span></button>`}).join('')}</div>
+ ${out?`<div class="alts">${s.gems>=40?'<button class="link" data-a="refill">Refill for 40 gems</button>':''}${c!=null&&canGive(c)?`<button class="link" data-a="givelow">Donate ${LOT[c][0]} for 10</button>`:''}<button class="link" data-a="${mid?'home':'shut'}">${mid?'Leave lesson':'Not now'}</button></div>`:'<div class="alts"><button class="link" data-a="shut">Not now</button></div>'}</div>`;d.go=go||null;if(!d.open)d.showModal()}
 function check(){const q=cur();if(S.end)return;if(S.kind=='place'){if(S.sel!=null)answer(S.sel===right());return}
  const re=S.retry;
- if(q.t=='teach'||S.st!='ask'||q.t=='match'){if(S.st=='ask'&&q.t=='match'&&q.ok.length<5)return;if(S.dead)return noHearts(true);S.i++;S.st='ask';S.sel=S.retry=null;if(q.t=='teach')play('tap');if(S.i>=S.steps.length)return finish();return step()}
+ if(q.t=='teach'||S.st!='ask'||q.t=='match'){if(S.st=='ask'&&q.t=='match'&&q.ok.length<5)return;if(S.dead){regen();if(s.set.hearts&&s.hearts<1)return earnBox(true);S.dead=false}S.i++;S.st='ask';S.sel=S.retry=null;if(q.t=='teach')play('tap');if(S.i>=S.steps.length)return finish();return step()}
  const w=W[q.id];let ok,note='';
  if(q.t=='tiles'){if(!q.p.length)return;ok=norm(q.p.map(k=>q.w[k]).join(' '))==norm(w.es)}
  else if(q.t=='type'){const a=norm($('#ans').value),b=norm(w.es);if(!a)return;ok=a==b;if(!ok&&near(a,b)){ok=true;note='Small typo. '}}
  else{if(S.sel==null)return;ok=S.sel===right()}
  const said=q.t=='tiles'?q.p.join():q.t=='type'?norm($('#ans').value):S.sel;
  if(!ok&&re&&re.said===said)return toast('Change your answer first, then check it again.');
- const count=ok=>{if(q.r)return;S.total++;if(ok)S.right++;if(q.id)learnt(q.id,ok)};
+ const count=ok=>{if(q.r)return;S.total++;track(q,ok);if(ok)S.right++;if(q.id)learnt(q.id,ok)};
  if(!ok&&!re){S.retry={said,gone:q.o?S.sel:null};S.sel=null;S.combo=0;count(false);play('bad');save();paint();const a=$('#ans');if(a){a.focus();a.select()}return}
  S.st=ok?'good':'bad';if(ok){S.combo++;S.best=Math.max(S.best,S.combo)}else S.combo=0;const c=q.t=='sit'&&COURSE[q.u].L[q.l][2];
  const ans=c?c[3+1]:`<span lang="es-MX">${w.es}</span> = ${w.en}`;
  S.msg=[ok?PRAISE[Math.random()*PRAISE.length|0]:c?`Better: ${c[1]}`:'Not quite',note+ans];if(ok&&S.combo>=3)S.msg[0]+=` ${S.combo} in a row!`;const wow=ok&&S.combo%5==0?S.msg[0].split('!')[0]+'! ':'';
+ if(ok&&S.kind=='earn'&&++S.got%2==0&&s.hearts<MAX){s.hearts++;S.won1=true;S.msg[0]+=' +1 heart';if(s.hearts==MAX)S.msg[0]+='. All full!'}else S.won1=false;
  if(!re)count(ok);else if(ok&&S.kind=='cp'&&!q.r)S.right++;
- if(ok)play('good',S.combo);else{play('bad');
+ if(ok){play('good',S.combo);if(S.won1)setTimeout(()=>play('coin'),260)}else{play('bad');
   if(S.kind!='cp'){const r=q.t=='tiles'?{...tiles(q.id),r:1}:{...q,r:1,o:q.o&&mix(q.o)};S.steps.push(r)}
   if(S.kind=='lesson'&&s.set.hearts&&!q.r){if(s.hearts==MAX)s.hAt=Date.now();s.hearts=Math.max(0,s.hearts-1);if(!s.hearts)S.dead=true}}
  save();paint();const me=S,at=S.i;if(ok)setTimeout(()=>{if(S!==me||S.i!=at||S.st!='good')return;if(w&&q.t!='hear'&&voice)say((s.set.sound?wow:'')+w.say);else if(wow)cheer(wow)},s.set.sound?520:0)}
 function finish(shown){const k=S.kind,d=day();if(!shown){const pct=S.total?S.right/S.total:1,pass=k!='cp'||S.right>=10;let xp=0,g=0;
- if(pass){if(k=='lesson'){xp=10+(pct==1?5:0);const key=S.u+'-'+S.l;g=s.done[key]?2:5;s.done[key]=Math.max(s.done[key]||0,pct==1?3:pct>=.8?2:1);d.les++;if(pct==1){d.perf++;S.card=pull()}}
+ if(pass){if(k=='lesson'){xp=10+(pct==1?5:0);const key=S.u+'-'+S.l;g=s.done[key]?2:5;s.done[key]=Math.max(s.done[key]||0,pct==1?3:pct>=.8?2:1);d.les++;if(pct==1){delete s.weak[key];d.perf++;S.card=pull()}}
   else if(k=='cp'){xp=30;g=s.cp[S.u]?5:40;S.won=!s.cp[S.u];s.cp[S.u]=1;UW[S.u].forEach(i=>s.box[i]??=[2,today()+2])}
   else{xp=k=='reto'?15:8;if(k=='reto')d.reto=1;if(k=='practice'&&s.hearts<MAX)s.hearts++}
   s.xp+=xp;s.gems+=g;d.xp+=xp;s.hist[ds()]=(s.hist[ds()]||0)+xp;const was=s.last;S.mile=tick();S.newday=was!=s.last}
  d.combo=Math.max(d.combo,S.best);S.end={pct,pass,xp,g};save();if(k!='lesson'){if(pass){play('fanfare',k=='cp');const me=S;setTimeout(()=>S==me&&cheer(k=='cp'?'¡Felicidades! ¡Qué chido!':'¡Muy bien!'),k=='cp'?2700:2100)}else play('bad')}}
- const e=S.end;$('#play').innerHTML=`<div id="body"><div class="end">${S.won?`<div style="zoom:1.5">${lot(S.u)}</div>`:k=='lesson'?`<div class="view">${stage(S.u*4+S.l)}</div>`:pet(e.pass?'wow':'sad')}<h1>${!e.pass?'Almost there':k=='cp'?'Checkpoint passed':k=='lesson'?'Lesson complete':'Challenge done'}</h1><p>${!e.pass?`You got ${S.right} of 12 and need 10. Replay a lesson or two, then try again.`:S.won?`You won the ${COURSE[S.u].card} badge.${S.u<7?` Unit ${S.u+2} is open.`:' You finished the whole course!'}`:e.pct==1?'Not one mistake. ¡Qué padre!':k=='lesson'?'Your missed phrases will come back in practice. Get every answer right on the first try to win a card pack.':'Your missed phrases will come back in practice.'}</p>${k=='lesson'?`<p><b>Piñata ${S.u*4+S.l+1} of 32:</b> <span lang="es-MX">${PIN[S.u*4+S.l][0]}</span>, the ${PIN[S.u*4+S.l][1]}</p>`:''}${e.pass?`<div class="nums"><div><b>+${e.xp}</b>XP</div><div><b>${Math.round(e.pct*100)}%</b>${k=='cp'?'correct':'first try'}</div>${e.g?`<div><b>+${e.g}</b>gems</div>`:''}</div>`:''}${S.newday?`<p class="gem">${IC.flame}${s.streak} day streak${S.mile?`, plus ${S.mile} bonus gems`:''}</p>`:''}${S.card?'<button class="btn gold" id="go" data-a="pack">Open your card pack</button>':'<button class="btn" id="go" data-a="home">Continue</button>'}</div></div>`;if(k=='lesson'){land.to($('.view'));if(shown)$('.stage').classList.add('open');else smash()}}
+ const e=S.end;$('#play').innerHTML=`<div id="body"><div class="end">${S.won?`<div style="zoom:1.5">${lot(S.u)}</div>`:k=='lesson'?`<div class="view">${stage(S.u*4+S.l)}</div>`:pet(e.pass?'wow':'sad')}<h1>${!e.pass?'Almost there':k=='cp'?'Checkpoint passed':k=='lesson'?'Lesson complete':k=='earn'?(s.hearts>=MAX?'Hearts full':'Hearts earned'):k=='practice'?'Practice done':'Challenge done'}</h1><p>${!e.pass?`You got ${S.right} of 12 and need 10. Replay a lesson or two, then try again.`:S.won?`You won the ${COURSE[S.u].card} badge.${S.u<7?` Unit ${S.u+2} is open.`:' You finished the whole course!'}`:k=='earn'?`You earned them back by working on <b>${COURSE[S.u].L[S.l][0]}</b>.${S.back?' Now pick up right where you left off.':''}`:e.pct==1?'Not one mistake. ¡Qué padre!':k=='lesson'?'Your missed phrases will come back in practice. Get every answer right on the first try to win a card pack.':'Your missed phrases will come back in practice.'}</p>${k=='earn'?five(s.hearts):''}${k=='lesson'?`<p><b>Piñata ${S.u*4+S.l+1} of 32:</b> <span lang="es-MX">${PIN[S.u*4+S.l][0]}</span>, the ${PIN[S.u*4+S.l][1]}</p>`:''}${e.pass?`<div class="nums"><div><b>+${e.xp}</b>XP</div><div><b>${Math.round(e.pct*100)}%</b>${k=='cp'?'correct':'first try'}</div>${e.g?`<div><b>+${e.g}</b>gems</div>`:''}</div>`:''}${S.newday?`<p class="gem">${IC.flame}${s.streak} day streak${S.mile?`, plus ${S.mile} bonus gems`:''}</p>`:''}${S.card?'<button class="btn gold" id="go" data-a="pack">Open your card pack</button>':S.back?`<div class="row"><button class="btn" id="go" data-a="resume">${S.back.kind?'Back to my lesson':'Start lesson'}</button><button class="btn alt" data-a="home">Done for now</button></div>`:'<button class="btn" id="go" data-a="home">Continue</button>'}</div></div>`;if(k=='lesson'){land.to($('.view'));if(shown)$('.stage').classList.add('open');else smash()}}
 function ask(h,p,b){const d=$('#dlg');d.innerHTML=`<h2>${h}</h2><p>${p}</p><div>${b.map(([a,t,c,x])=>`<button class="btn ${c||''}" data-a="${a}" ${x||''}>${t}</button>`).join('')}</div>`;if(!d.open)d.showModal()}
-function noHearts(mid){ask('Out of hearts','A heart returns every 30 minutes. Practice earns one back now, and you can turn hearts off in Rewards.',[['refill','Refill for 40 gems','gold',s.gems<40?'disabled':''],...(spare().length&&canGive(spare()[0])?[['givelow',`Donate ${LOT[spare()[0]][0]} for 10`,'gold']]:[]),['topractice','Practice instead'],[mid?'home':'shut',mid?'Leave lesson':'Not now','alt']])}
 
 /* ---------- Conversations ----------
    Scenes: id, Spanish title, English title, who Chilaquil plays, goals for free chat, closing line, picture, turns.
@@ -1270,7 +1285,8 @@ function talkEnd(){const c=TALK[S.c],g=S.mode=='g',bit=g?1:2,n=S.got.filter(Bool
 const act={
  say:e=>say(W[e.dataset.v].say),
  go:e=>{const u=+e.dataset.u,l=+e.dataset.l;l==4?start('cp',u):start('lesson',u,l)},
- practice:()=>start('practice'),reto:()=>start('reto'),topractice:()=>{$('#dlg').close();start('practice')},
+ practice:()=>start('practice'),reto:()=>start('reto'),earnbox:()=>earnBox(),earn:e=>{const D=$('#dlg'),back=S?.dead?S:D.go?{go:D.go}:null;D.close();start('earn',+e.dataset.u,+e.dataset.l);S.back=back;save()},
+ resume:()=>{const b=S.back;$('#dlg').open&&$('#dlg').close();SP?.cancel();if(b.kind){S=b;S.dead=false;check()}else start('lesson',...b.go)},
  pick:e=>{const q=cur();S.sel=q.o[+e.dataset.i];paint();$('#go').focus({preventScroll:true})},
  put:e=>{cur().p.push(+e.dataset.i);paint()},unput:e=>{cur().p.splice(+e.dataset.i,1);paint()},
  pair:e=>{const q=cur(),v=e.dataset.v;q.bad=null;if(!q.a||q.a[0]==v[0]){q.a=q.a==v?null:v}else{if(q.a.slice(1)==v.slice(1)){q.ok.push(v.slice(1));play('pair',q.ok.length)}else{q.bad=[q.a,v];play('bad')}q.a=null}if(v[0]=='L'&&voice)say(W[v.slice(1)].say);paint()},
@@ -1286,7 +1302,7 @@ const act={
  hint:()=>{S.hint=words6(TALK[S.c].g[S.i]);talkPaint()},reveal:()=>{if(S.mode=='c'&&!S.idea){if(S.said)return toast('Try answering his last question, even in English.');S.idea={es:TALK[S.c].g[0].ans,en:TALK[S.c].g[0].cue}}S.show=true;talkPaint();if(voice)act.saymodel()},
  addw:e=>{const a=$('#ans');if(S.oops){a.value='';S.oops=false}a.value=(a.value.trim()+' '+e.textContent).trim();e.disabled=true;e.classList.add('used');$('#go').disabled=false},
  mic:()=>{if(!DIC)return;if(DIC.active())return DIC.stop().catch(()=>{});SP?.cancel();heard=$('#ans').value.trim();DIC.start({language:'es'}).catch(e=>{if(e?.code=='not_granted'||e?.code=='unavailable'){DIC=null;$('#mic')&&($('#mic').hidden=true);toast('Voice input isn’t available here. You can type, or use your keyboard’s microphone.')}else if(e?.code!='dismissed'&&e?.code!='stopped')toast('The microphone didn’t start. Try again in a moment.')})},
- check,quit:()=>S.first?ask('Skip the level check?','You’ll begin at lesson 1. You can take the check later from Rewards.',[['shut','Keep going'],['begin','Start at lesson 1','alt']]):ask('Leave now?','You will lose your progress in this session.',[['shut','Keep going'],['home','Leave','alt']]),
+ check,quit:()=>S.first?ask('Skip the level check?','You’ll begin at lesson 1. You can take the check later from Rewards.',[['shut','Keep going'],['begin','Start at lesson 1','alt']]):S.kind=='earn'&&!S.end?ask('Leave practice?',s.hearts?`You keep the ${s.hearts==1?'heart':s.hearts+' hearts'} you have.`:'Two right answers earn your first heart.',[['shut','Keep practicing'],...(S.back&&s.hearts?[['resume',S.back.kind?'Back to my lesson':'Start lesson','gold']]:[]),['home','Leave','alt']]):ask('Leave now?','You will lose your progress in this session.',[['shut','Keep going'],['home','Leave','alt']]),
  shut:()=>$('#dlg').close(),
  home:()=>{smashId++;ctl?.abort();micOff();TTS?.stop?.();$('#dlg').open&&$('#dlg').close();SP?.cancel();S=null;render();const n=next();if(view()=='learn'&&n)$('#unit'+n.u)?.scrollIntoView({block:'center'})},
  refill:()=>{s.gems-=40;s.hearts=MAX;if(S)S.dead=false;save();$('#dlg').close();if(S)check();else render()},
