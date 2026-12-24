@@ -780,9 +780,9 @@ function pet(mood='happy'){
  const lh=paw(38,126,160)+tube('M74 144Q48 146 38 126',11);
  const arms=mood=='bat'?lh+`<g transform="translate(126 144)"><g class="bat">${L('M28 -10L84 -72','#4a260e',10)}${L('M28 -10L84 -72','#8f5526',7)}${L('M29 -13L82 -72','#d39a5c',2)}${L('M46 -30l5 5M58 -43l5 5M70 -56l5 5','#c9201f',5)}${tube('M0 0Q22 4 36 -18',11)}${tube('M30 -22l12 9M34 -27l11 9',4)}</g></g>`:mood=='wow'?lh+paw(162,128,200)+tube('M126 144Q152 146 162 128',11):paw(48,168,18)+tube('M74 144Q54 150 48 168',11)+paw(146,164,-14)+tube('M126 144Q142 150 146 164',11);
  const mouth=mood=='sad'?L('M90 125Q100 116 110 125','#7c2c49',3):mood=='wow'||mood=='bat'?`<path d="M83 114Q100 119 117 114 117 137 100 137T83 114z" fill="${u('m')}"/><path d="M89 130q11-9 22 0-4 7-11 7t-11-7z" fill="#ff8ba6"/>`+L('M83 114Q100 119 117 114 117 137 100 137T83 114z','#7c2c49',2.200):L('M87 115Q93 124 100 116 107 124 113 115','#7c2c49',2.800);
- // Big glossy eyes: a lash line on top, violet that lightens downward, and highlights that change with the mood
+ // Big glossy eyes: a plain lid line and thick brows, teal that lightens downward, and highlights that change with the mood
  const star=(x,y,r)=>`<path d="M${x} ${y-r}Q${x} ${y} ${x+r} ${y} ${x} ${y} ${x} ${y+r} ${x} ${y} ${x-r} ${y} ${x} ${y} ${x} ${y-r}z" fill="#fff" stroke="#fff" stroke-width="1.500" stroke-linejoin="round"/>`;
- const eye=(x,d)=>`<ellipse cx="${x}" cy="92" rx="18" ry="21" fill="#fff"/><ellipse cx="${x}" cy="92.500" rx="16" ry="19.500" fill="#2a0f3f"/><ellipse cx="${x}" cy="93" rx="14.500" ry="18" fill="${u('e')}"/><ellipse cx="${x}" cy="91" rx="6.500" ry="8.500" fill="#1a0828" opacity=".8"/>${mood=='wow'?star(x-5,84,8.500):`<ellipse cx="${x-5}" cy="83.500" rx="5.500" ry="6.500" fill="#fff"/>`}<circle cx="${x+6}" cy="101" r="${mood=='sad'?4:3}" fill="#fff" opacity=".95"/><circle cx="${x+7}" cy="88" r="1.500" fill="#fff" opacity=".8"/>${mood=='sad'?`<ellipse cx="${x-4}" cy="106" rx="5" ry="2.500" fill="#fff" opacity=".6"/>`:''}`+L(`M${x-18*d} 84Q${x-10*d} 70 ${x+2*d} 70 ${x+15*d} 71 ${x+19*d} 87`,'#3a1238',4)+L(`M${x+16*d} 79l${6*d}-4M${x+18.500*d} 85l${6*d}-1`,'#3a1238',2.600)+L(mood=='sad'?`M${x-9*d} 60L${x+9*d} 65`:mood=='bat'?`M${x-11*d} 65L${x+8*d} 60`:`M${x-8*d} 62Q${x+2*d} 57 ${x+10*d} 62`,'#a8466f',2.600);
+ const eye=(x,d)=>`<ellipse cx="${x}" cy="92" rx="18" ry="21" fill="#fff"/><ellipse cx="${x}" cy="92.500" rx="16" ry="19.500" fill="#0a1c26"/><ellipse cx="${x}" cy="93" rx="14.500" ry="18" fill="${u('e')}"/><ellipse cx="${x}" cy="91" rx="6.500" ry="8.500" fill="#04121a" opacity=".85"/>${mood=='wow'?star(x-5,84,8.500):`<ellipse cx="${x-5}" cy="83.500" rx="5.500" ry="6.500" fill="#fff"/>`}<circle cx="${x+6}" cy="101" r="${mood=='sad'?4:3}" fill="#fff" opacity=".95"/><circle cx="${x+7}" cy="88" r="1.500" fill="#fff" opacity=".8"/>${mood=='sad'?`<ellipse cx="${x-4}" cy="106" rx="5" ry="2.500" fill="#fff" opacity=".6"/>`:''}`+L(`M${x-17*d} 82Q${x-9*d} 72 ${x+2*d} 71.500 ${x+13*d} 72 ${x+17*d} 82`,'#3a1a26',3.400)+L(mood=='sad'?`M${x-11*d} 59L${x+10*d} 65`:mood=='bat'?`M${x-12*d} 66L${x+10*d} 58`:mood=='wow'?`M${x-10*d} 60Q${x+1*d} 53 ${x+12*d} 60`:`M${x-11*d} 63Q${x+2*d} 58 ${x+12*d} 62`,'#8a3354',4.200);
  const eyes=eye(64,-1)+eye(136,1);
  const hat=(xmas()?(s.hat=='sombrero'?'':HATS[s.hat]||'')+XHAT(u('r')):HATS[s.hat]||'').replaceAll('#ffb81c',u('y')).replaceAll('#5a1a86',u('p'));
  return `<svg class="pet" viewBox="0 0 228 226" role="img" aria-label="Chilaquil the axolotl"><defs>
@@ -790,9 +790,9 @@ ${grad(g+'h','radial',[[0,'#ffe9ea'],[.35,'#fbbccb'],[.72,'#ec90ad'],[1,'#c1628a
 ${grad(g+'b','linear',[[0,'#f7afc3'],[.45,'#ee95b1'],[1,'#b5537d']],'x1="0" y1="0" x2="1" y2=".9"')}
 ${grad(g+'v','radial',[[0,'#fff3ef'],[.6,'#ffdfe2',.9],[1,'#f7b3c6',0]],'cx=".42" cy=".42" r=".6"')}
 ${grad(g+'f','linear',[[0,'#ffdfe4',.95],[.5,'#f5a9bf',.8],[1,'#d1688f',.75]],'x1=".9" y1="0" x2=".2" y2="1"')}
-${grad(g+'e','linear',[[0,'#1f0b33'],[.38,'#4a1f7d'],[.72,'#b04fd0'],[1,'#ffa6e4']],'x2="0" y2="1"')}
+${grad(g+'e','linear',[[0,'#06222e'],[.4,'#0b5a6b'],[.75,'#17a0a4'],[1,'#7fe6cf']],'x2="0" y2="1"')}
 ${grad(g+'m','linear',[[0,'#3d0a1c'],[1,'#8e2343']],'x2="0" y2="1"')}
-${grad(g+'c','radial',[[0,'#ff6f90',.55],[1,'#ff6f90',0]])}${grad(g+'s','radial',[[0,'#3a0f28',.5],[1,'#3a0f28',0]])}
+${grad(g+'c','radial',[[0,'#ff6f90',.36],[1,'#ff6f90',0]])}${grad(g+'s','radial',[[0,'#3a0f28',.5],[1,'#3a0f28',0]])}
 ${grad(g+'r','radial',[[0,'#ff5a66'],[.5,'#d8142f'],[1,'#8a0a20']],'cx=".35" cy=".25" r=".9"')}${grad(g+'y','radial',[[0,'#ffe9a6'],[.5,'#eebb4f'],[1,'#a86d1c']],'cx=".35" cy=".25" r=".9"')}${grad(g+'p','radial',[[0,'#a06ad0'],[.55,'#5a1a86'],[1,'#2d0a4a']],'cx=".35" cy=".2" r=".9"')}
 </defs><g transform="translate(14 6)">
 <ellipse cx="112" cy="213" rx="84" ry="8" fill="${u('s')}"/>
@@ -808,7 +808,7 @@ ${paw(70,204,24)}${tube('M80 192Q72 200 70 204',12)}${paw(124,205,-20)}${tube('M
 <g fill="#a23f66" opacity=".4">${FRECK}</g>
 <ellipse cx="76" cy="64" rx="27" ry="8" transform="rotate(-17 76 64)" fill="#fff" opacity=".34"/><ellipse cx="66" cy="65" rx="10" ry="3" transform="rotate(-24 66 65)" fill="#fff" opacity=".6"/>
 <g fill="#8c3655" opacity=".5"><ellipse cx="96" cy="106" rx="1.500" ry="1"/><ellipse cx="104" cy="106" rx="1.500" ry="1"/></g>
-<ellipse cx="48" cy="119" rx="18" ry="11" fill="${u('c')}"/><ellipse cx="152" cy="119" rx="18" ry="11" fill="${u('c')}"/>${L('M42 121l3-5M49 122l3-5M148 122l3-5M155 121l3-5','#e0557c',1.800,'opacity=".7"')}
+<ellipse cx="48" cy="119" rx="18" ry="11" fill="${u('c')}"/><ellipse cx="152" cy="119" rx="18" ry="11" fill="${u('c')}"/>${L('M42 121l3-5M49 122l3-5M148 122l3-5M155 121l3-5','#e0557c',1.800,'opacity=".35"')}
 ${s.hat=='luchador'?hat+eyes:eyes+hat}${mouth}${arms}</g></svg>`}
 /* ---------- Piñatas: one per lesson, in course order ---------- */
 const sh={c:(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}"/>`,e:(x,y,a,b)=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}"/>`,b:(x,y,w,h,r)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}"/>`,p:d=>`<path d="${d}"/>`};
