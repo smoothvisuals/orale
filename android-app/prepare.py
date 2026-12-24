@@ -71,7 +71,7 @@ def android():
     (res / 'values/ic_launcher_background.xml').write_text(
         f'<resources>\n    <color name="ic_launcher_background">{edge}</color>\n    <color name="page">#FFFFFF</color>\n</resources>\n')
     (res / 'values-night').mkdir(exist_ok=True)
-    (res / 'values-night/colors.xml').write_text('<resources>\n    <color name="page">#1D0B26</color>\n</resources>\n')
+    (res / 'values-night/colors.xml').write_text('<resources>\n    <color name="page">#000000</color>\n</resources>\n')
 
     # The status bar area takes the page's own color, and the opening screen shows Chilaquil
     p = res / 'values/styles.xml'

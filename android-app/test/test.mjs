@@ -66,6 +66,11 @@ check('a first lesson starts', await js(`!!document.querySelector('#play [data-a
 }
 check('main screen', await js(`!document.querySelector('#app').hidden`));
 shot('learn');
+await js(`document.querySelector('#mode').click()`);
+await wait(1500);
+shot('learn-dark');
+check('dark mode switches on', await js(`document.documentElement.dataset.mode=='dark' && getComputedStyle(document.body).backgroundColor=='rgb(0, 0, 0)'`));
+await js(`document.querySelector('#mode').click()`);
 for (const tab of ['talk', 'daily', 'words', 'cards', 'rewards']) {
   await js(`location.hash='${tab}'`);
   await wait(1200);

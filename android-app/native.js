@@ -44,5 +44,5 @@
       }
     },
   };
-  window.ORALE = { mic: call('canListen').then(r => (r.ok ? mic : null), () => null) };
+  window.ORALE = { shade: dark => call('shade', { dark }).catch(() => {}), mic: call('canListen').then(r => (r.ok ? mic : null), () => null) };
 })();

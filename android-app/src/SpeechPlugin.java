@@ -3,10 +3,15 @@ package io.github.smoothvisuals.orale;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.content.res.Configuration;
+import android.graphics.Color;
 import android.speech.RecognizerIntent;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.Voice;
+import android.view.Window;
 import androidx.activity.result.ActivityResult;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -17,13 +22,14 @@ import java.util.ArrayList;
 import java.util.Locale;
 import java.util.Set;
 
-/** The phone's own Spanish voice and speech input. */
+/** The phone's own Spanish voice and speech input, and bars that match the app's light or dark mode. */
 @CapacitorPlugin(name = "OraleSpeech")
 public class SpeechPlugin extends Plugin {
 
     private TextToSpeech tts;
     private volatile boolean ready;
     private volatile String lang = "";
+    private Boolean dark;
 
     @Override
     public void load() {
@@ -49,6 +55,29 @@ public class SpeechPlugin extends Plugin {
     protected void handleOnDestroy() {
         if (tts != null) tts.shutdown();
         super.handleOnDestroy();
+    }
+
+    private void paintBars() {
+        if (dark == null) return;
+        Window window = getActivity().getWindow();
+        window.getDecorView().setBackgroundColor(dark ? Color.BLACK : Color.WHITE);
+        WindowInsetsControllerCompat bars = WindowCompat.getInsetsController(window, window.getDecorView());
+        bars.setAppearanceLightStatusBars(!dark);
+        bars.setAppearanceLightNavigationBars(!dark);
+    }
+
+    @PluginMethod
+    public void shade(PluginCall call) {
+        dark = call.getBoolean("dark", false);
+        getActivity().runOnUiThread(this::paintBars);
+        call.resolve();
+    }
+
+    /** Capacitor repaints the bars to match the phone's setting, so put the app's choice back just after. */
+    @Override
+    protected void handleOnConfigurationChanged(Configuration config) {
+        super.handleOnConfigurationChanged(config);
+        getActivity().getWindow().getDecorView().postDelayed(this::paintBars, 100);
     }
 
     /** Mexican first, then US Spanish (also Latin American), then any other Spanish. */

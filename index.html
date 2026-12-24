@@ -13,9 +13,10 @@
 <meta name="apple-mobile-web-app-title" content="Órale">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chango&family=Figtree:wght@400;600;800&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#1d0b26);--ink:light-dark(#2a0f33,#fbeffa);--soft:light-dark(#6a4b73,#cdb3d6);--line:light-dark(#e6d5ea,#4b2c58);--card:light-dark(#fff,#2b1437);--tint:light-dark(#fbeff7,#371a45);
+:root{color-scheme:light dark;--bg:light-dark(#fff,#000);--ink:light-dark(#2a0f33,#fbeffa);--soft:light-dark(#6a4b73,#cdb3d6);--line:light-dark(#e6d5ea,#3f2549);--card:light-dark(#fff,#170a1f);--tint:light-dark(#fbeff7,#28112f);
 --pink:#d6006f;--teal:#006a72;--gold:#ffb81c;--plum:#5a1a86;--good:light-dark(#00695f,#5fe0cf);--goodbg:light-dark(#d2f5ee,#0d3f3f);--bad:light-dark(#b3123a,#ff9db1);--badbg:light-dark(#ffe0e6,#551429)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-mode=light]{color-scheme:light}:root[data-mode=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
@@ -42,10 +43,14 @@ nav{display:flex;gap:4px;flex:1}
 nav a{color:var(--soft);text-decoration:none;font-weight:600;padding:9px 13px;border-radius:12px;display:flex;align-items:center;gap:7px;min-height:44px}
 nav a.on{background:var(--tint);color:var(--ink);font-weight:800}
 nav i{width:9px;height:9px;border-radius:9px;background:var(--pink)}
-.stats{display:flex;gap:14px;margin-left:auto}
+.stats{display:flex;gap:14px;margin-left:auto}@media(max-width:860px){header .wrap{gap:12px}}
 .stats span{display:flex;align-items:center;gap:5px;font-weight:800;font-variant-numeric:tabular-nums}
 .hero{position:relative;background:linear-gradient(#7fb4de,#ffe0c0 62%,#2f7f86 64%);overflow:hidden;color:#2a0f33}
 .land{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .8s}.land.on{opacity:1}
+[data-mode=dark] :is(.hero,.view){background:linear-gradient(#050914,#141a30 62%,#06161c 64%);color:#fbeffa}
+[data-mode=dark] .hero :is(h1,p){text-shadow:0 0 14px #000c,0 0 5px #000c}[data-mode=dark] .flags{filter:brightness(.55)}
+[data-mode=dark] .unit{background:color-mix(in srgb,var(--u) 24%,#000)!important;color:#fff!important}[data-mode=dark] .unit .pico path{fill:color-mix(in srgb,var(--u) 24%,#000)}
+#mode{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:50%;color:var(--soft);margin-right:-8px}#mode .ic{width:24px;height:24px}
 .hero .flags{position:absolute;top:0;left:0;width:100%;height:clamp(46px,6vw,66px)}
 .hero h1,.hero p{text-shadow:0 0 16px #fffc,0 0 5px #fff9}
 .view{position:relative;width:100%;border-radius:24px;overflow:hidden;background:linear-gradient(#8fc0e4,#ffe0c0 62%,#2f7f86 64%);padding:14px 8px 0;display:grid;justify-items:center}
@@ -237,7 +242,7 @@ main{padding-bottom:64px}.unit .wrap,.two{grid-template-columns:minmax(0,1fr)}
 <body>
 <div id="app">
 <header><div class="wrap"><span class="logo" lang="es">Órale</span>
-<nav id="nav"></nav><div class="stats" id="stats"></div></div></header>
+<nav id="nav"></nav><div class="stats" id="stats"></div><button id="mode" data-a="mode"></button></div></header>
 <main id="main"></main>
 </div>
 <div id="play" hidden></div>
@@ -497,7 +502,7 @@ const installed=()=>matchMedia('(display-mode:standalone)').matches||navigator.s
 /* ---------- Pictures ---------- */
 const $=s=>document.querySelector(s);
 const I=(p,f=1)=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="${f?'currentColor':'none'}" ${f?'':'stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"'}>${p}</svg>`;
-const IC={flame:I('<path fill="#e4570b" d="M13 1c1 5 7 7 7 13a8 8 0 0 1-16 0c0-4 3-5 3-9 2 1 3 2 3 4 2-2 3-5 3-8z"/><path fill="#ffb81c" d="M12 12c1 3 4 3 4 6a4 4 0 0 1-8 0c0-3 3-3 4-6z"/>'),
+const IC={moon:I('<path fill="currentColor" d="M20.500 14.300A8.600 8.600 0 0 1 9.700 3.500a.6.6 0 0 0-.8-.7 9.700 9.700 0 1 0 12.300 12.300.6.6 0 0 0-.7-.8z"/>'),sun:I('<circle cx="12" cy="12" r="4.800" fill="currentColor"/><path stroke="currentColor" stroke-width="2.200" stroke-linecap="round" d="M12 1.800v2.200M12 20v2.200M1.800 12H4M20 12h2.200M4.800 4.800l1.500 1.500M17.700 17.700l1.500 1.500M4.800 19.200l1.500-1.500M17.700 6.300l1.500-1.500"/>'),flame:I('<path fill="#e4570b" d="M13 1c1 5 7 7 7 13a8 8 0 0 1-16 0c0-4 3-5 3-9 2 1 3 2 3 4 2-2 3-5 3-8z"/><path fill="#ffb81c" d="M12 12c1 3 4 3 4 6a4 4 0 0 1-8 0c0-3 3-3 4-6z"/>'),
 fl:I('<path d="M13 1c1 5 7 7 7 13a8 8 0 0 1-16 0c0-4 3-5 3-9 2 1 3 2 3 4 2-2 3-5 3-8z"/>'),
 gem:I('<path fill="#0a9aa5" d="M6 3h12l5 7-11 12L1 10z"/><path fill="#6fdfe2" d="M6 3h12l-6 7zM1 10h11l-6-7z"/>'),
 heart:I('<path fill="#e5194f" d="M12 21C3 15 1 11 1 7.500a5.700 5.700 0 0 1 11-2 5.700 5.700 0 0 1 11 2C23 11 21 15 12 21z"/>'),
@@ -740,7 +745,7 @@ function openPack(){const T=++smashId,{i,dup}=S.card,r=rar(i),P=$('#play');P.scr
 const banner=`<svg class="flags" viewBox="0 0 1200 66" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><path d="M0 2h1200" stroke="#4a2a1a" stroke-width="2"/>${['#d6006f','#5a1a86','#fff8ea','#006a72','#e4570b','#d6006f','#5a1a86','#fff8ea','#006a72','#e4570b','#d6006f','#5a1a86'].map((c,i)=>`<g transform="translate(${i*100+6} 2)"><path fill-rule="evenodd" d="M0 0h88v42l-11 12-11-12-11 12-11-12-11 12-11-12-11 12L0 42zM44 12l9 9-9 9-9-9zM16 14l6 7-6 7-6-7zM72 14l6 7-6 7-6-7zM30 36l3 3-3 3-3-3zM58 36l3 3-3 3-3-3z" fill="${c}" opacity=".93"/><path d="M0 0h88v7H0z" fill="#0003"/><path d="M20 0h14v44l-5 5-9-8z" fill="#fff" opacity=".14"/></g>`).join('')}</svg>`;
 /* The view: a snow-capped volcano over a lake and a marigold field, painted live by the graphics chip.
    One canvas is shared by the home and lesson-end screens. Without WebGL a plain sky gradient shows. */
-const FRAG=`precision highp float;uniform vec2 R;uniform float T,SN;uniform vec4 F;
+const FRAG=`precision highp float;uniform vec2 R;uniform float T,SN,NT;uniform vec4 F;
 const float H=.36;
 float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),f.x),f.y);}
@@ -836,6 +841,12 @@ void main(){vec2 p=gl_FragCoord.xy/R.y;float a=R.x/R.y;vec3 c;
  c=mix(c,vec3(1.,.8,.58),.3*exp(-abs(p.y-H-.015)*15.)*exp(-abs(dv.x)*.8));
  c=pow(max(c,0.),vec3(2.2))*1.02;c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);c=pow(clamp(c,0.,1.),vec3(1./2.2));
  float lu=dot(c,vec3(.3,.59,.11));c=mix(vec3(lu),c,1.32);c=mix(c,c*c*(3.-2.*c),.3);vec2 vg=gl_FragCoord.xy/R-.5;c*=1.-dot(vg,vg)*.32;
+ // night: the same view by moonlight, with stars where the sky is clear
+ if(NT>.5){float open=smoothstep(.12,.3,c.b-c.r)*smoothstep(.55,.72,p.y),l=dot(c,vec3(.3,.59,.11));
+  float wm=smoothstep(.15,.6,c.r-c.b)*step(p.y,S+.03);
+  c=mix(vec3(l),c,.45+.5*wm)*mix(l*vec3(.26,.34,.56),vec3(.5,.46,.6)*(.35+l),wm)+vec3(.004,.007,.018);
+  vec2 g=p*46.,id=floor(g);float e=h(id+3.);vec2 o=fract(g)-.5-(vec2(h(id),h(id+9.))-.5)*.7;
+  c+=vec3(.8,.88,1.)*open*step(.72,e)*(1.-smoothstep(.02,.07+.05*e,length(o)))*(.6+.4*sin(T*1.6+e*90.));}
  // winter: cooler light and snow in five depths, near flakes bigger and faster
  if(SN>.0){c=mix(c,c*vec3(.74,.84,.98)+vec3(0.,.005,.02),.85);
   for(int i=0;i<5;i++){float f=float(i),z=30.-5.2*f;vec2 g=p*z+vec2(-T*(.35+.12*f)+sin(T*.35+f*2.)*.5,0.);float k=floor(g.x);
@@ -865,7 +876,7 @@ function flySanta(cv){const W=cv.clientWidth,H=cv.clientHeight;if(!W||!cv.animat
  e.animate([...Array(25)].map((_,i)=>{const k=i/24,a=at(Math.max(0,k-.02)),b=at(Math.min(1,k+.02)),tilt=Math.atan2(b[1]-a[1],Math.abs(b[0]-a[0]))*57.3;return{transform:`translate(${at(k)[0]}px,${at(k)[1]}px) scaleX(${d}) rotate(${tilt}deg)`}}),{duration:ms}).onfinish=()=>{if(santaEl==e)santaEl=null;e.remove()};return ms}
 // It snows from December to February, by the device's own date
 const winter=()=>[11,0,1].includes(new Date().getMonth())?1:0;
-const land=(()=>{const cv=document.createElement('canvas');cv.className='land';cv.setAttribute('aria-hidden','true');let gl,uR,uT,uF,uS,fish={x:0,y:.27,d:1,t:-1e5},leap=0,sleigh=0,raf=0,last=0,seen=true,q=1,slow=0;
+const land=(()=>{const cv=document.createElement('canvas');cv.className='land';cv.setAttribute('aria-hidden','true');let gl,uR,uT,uF,uS,uN,fish={x:0,y:.27,d:1,t:-1e5},leap=0,sleigh=0,raf=0,last=0,seen=true,q=1,slow=0;
  let ready=false;
  // Prepared in the background: the first compile can take seconds on some PCs, so never wait on it
  function setup(){try{gl=cv.getContext('webgl',{antialias:false,alpha:false,powerPreference:'low-power'});if(!gl)return;
@@ -874,7 +885,7 @@ const land=(()=>{const cv=document.createElement('canvas');cv.className='land';c
   gl.linkProgram(pr);
   const poll=()=>{if(!gl)return;if(par&&!gl.getProgramParameter(pr,par.COMPLETION_STATUS_KHR))return setTimeout(poll,120);
    if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){console.warn('Landscape off: '+gl.getProgramInfoLog(pr));gl=null;return}
-   gl.useProgram(pr);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const at=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(at);gl.vertexAttribPointer(at,2,gl.FLOAT,false,0,0);uR=gl.getUniformLocation(pr,'R');uT=gl.getUniformLocation(pr,'T');uF=gl.getUniformLocation(pr,'F');uS=gl.getUniformLocation(pr,'SN');ready=true;cv.classList.add('on');go()};
+   gl.useProgram(pr);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const at=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(at);gl.vertexAttribPointer(at,2,gl.FLOAT,false,0,0);uR=gl.getUniformLocation(pr,'R');uT=gl.getUniformLocation(pr,'T');uF=gl.getUniformLocation(pr,'F');uS=gl.getUniformLocation(pr,'SN');uN=gl.getUniformLocation(pr,'NT');ready=true;cv.classList.add('on');go()};
   setTimeout(poll,60)}catch(e){gl=null}}
  cv.addEventListener('webglcontextlost',()=>{gl=null;cv.remove()});
  const t0=performance.now()-6e4;
@@ -884,14 +895,14 @@ const land=(()=>{const cv=document.createElement('canvas');cv.className='land';c
   let best=9;do{const X=a*(.06+Math.random()*.88),Y=.225+Math.random()*.1,z=.026+(.36-Y)*.2,l=b.left+(X-z*3)*b.height,r=l+z*6*b.height,m=b.bottom-Y*b.height,u=m-z*5*b.height;
    const o=hide.reduce((k,q)=>k+Math.max(0,Math.min(r,q.right)-Math.max(l,q.left))*Math.max(0,Math.min(m,q.bottom)-Math.max(u,q.top)),0)/((r-l)*(m-u));if(o<best){best=o;x=X;y=Y}}while(best>.04&&++n<24);
   fish={x,y,d:Math.random()<.5?-1:1,t:now};leap=now+2600+Math.random()*5400}
- function draw(now){if(!ready||!gl||!cv.isConnected)return;const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;const k=Math.min(devicePixelRatio||1,2,1500/w)*q,W=Math.round(w*k),Hh=Math.round(h*k);if(cv.width!=W||cv.height!=Hh){cv.width=W;cv.height=Hh}
-  gl.viewport(0,0,W,Hh);gl.uniform2f(uR,W,Hh);gl.uniform1f(uT,(now-t0)/1000);gl.uniform1f(uS,winter());gl.uniform4f(uF,fish.x,fish.y,party()?Math.max(0,(now-fish.t)/1000):9,fish.d);gl.drawArrays(gl.TRIANGLES,0,3)}
+ function draw(now){if(!ready||!gl||!cv.isConnected)return;const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;const k=Math.min(devicePixelRatio||1,2,1500/w)*q*(dark()?.75:1),W=Math.round(w*k),Hh=Math.round(h*k);if(cv.width!=W||cv.height!=Hh){cv.width=W;cv.height=Hh}
+  gl.viewport(0,0,W,Hh);gl.uniform2f(uR,W,Hh);gl.uniform1f(uT,(now-t0)/1000);gl.uniform1f(uS,winter());gl.uniform1f(uN,dark()?1:0);gl.uniform4f(uF,fish.x,fish.y,party()?Math.max(0,(now-fish.t)/1000):9,fish.d);gl.drawArrays(gl.TRIANGLES,0,3)}
  // About 24 frames a second; drops resolution if the device can't keep up, and rests when out of sight
- function loop(now){raf=0;if(!ready||!gl||!cv.isConnected||!seen||document.hidden)return;const gap=now-last;if(gap>=32){if(last&&gap<1000){slow=gap>75?slow+1:Math.max(0,slow-1);if(slow>8&&q>.4){q*=.75;slow=0}}last=now;if(santaEl&&!santaEl.isConnected){santaEl=null;sleigh=0}if(!sleigh)sleigh=now+2000;else if(now>sleigh)sleigh=now+(xmas()?flySanta(cv):0)+4000+Math.random()*5000;if(!leap)leap=now+1500;else if(now>leap)party()&&jump(now);draw(now)}raf=requestAnimationFrame(loop)}
+ function loop(now){raf=0;if(!ready||!gl||!cv.isConnected||!seen||document.hidden)return;const gap=now-last,rest=dark()?62:32;if(gap>=rest){if(last&&gap<1000){slow=gap>rest+43?slow+1:Math.max(0,slow-1);if(slow>8&&q>.4){q*=.75;slow=0}}last=now;if(santaEl&&!santaEl.isConnected){santaEl=null;sleigh=0}if(!sleigh)sleigh=now+2000;else if(now>sleigh)sleigh=now+(xmas()?flySanta(cv):0)+4000+Math.random()*5000;if(!leap)leap=now+1500;else if(now>leap)party()&&jump(now);draw(now)}raf=requestAnimationFrame(loop)}
  const go=()=>{last=0;if(!raf)raf=requestAnimationFrame(loop)};
  const io=new IntersectionObserver(e=>{seen=e.at(-1).isIntersecting;if(seen)go()}),ro=new ResizeObserver(()=>{draw(performance.now());go()});io.observe(cv);ro.observe(cv);document.addEventListener('visibilitychange',go);
  setTimeout(setup,30);
- return{to(el){if(el){el.prepend(cv);draw(performance.now());go()}}}})();
+ return{again:()=>draw(performance.now()),to(el){if(el){el.prepend(cv);draw(performance.now());go()}}}})();
 const pico=c=>`<svg class="pico" viewBox="0 0 1200 20" preserveAspectRatio="none" aria-hidden="true"><path fill="${c}" d="M0 0h1200${[...Array(30)].map((_,i)=>`l-20 18-20-18`).join('')}z"/></svg>`;
 
 /* ---------- Saved progress ---------- */
@@ -910,7 +921,7 @@ function clean(o){const r=fresh();if(!o||typeof o!='object')return r;
  for(const k in o.hist||{})if(/^\d{4}-\d\d-\d\d$/.test(k))r.hist[k]=N(o.hist[k]);
  if(o.day&&/^\d{4}-\d\d-\d\d$/.test(o.day.d))r.day={d:o.day.d,xp:N(o.day.xp),les:N(o.day.les),perf:N(o.day.perf),combo:N(o.day.combo),words:N(o.day.words),reto:N(o.day.reto),got:(Array.isArray(o.day.got)?o.day.got:[]).filter(x=>typeof x=='string')};
  r.own=(Array.isArray(o.own)?o.own:[]).filter(x=>HATS[x]);r.hat=HATS[o.hat]?o.hat:'';r.miles=(Array.isArray(o.miles)?o.miles:[]).filter(Number.isFinite);
- for(const k in r.set)if(o.set&&typeof o.set[k]=='boolean')r.set[k]=o.set[k];if(typeof o.set?.party=='boolean')r.set.party=o.set.party;return r}
+ for(const k in r.set)if(o.set&&typeof o.set[k]=='boolean')r.set[k]=o.set[k];for(const k of['party','dark'])if(typeof o.set?.[k]=='boolean')r.set[k]=o.set[k];return r}
 // Piñata animation: follows the device's reduced-motion setting until the learner chooses
 const calm=matchMedia('(prefers-reduced-motion:reduce)'),party=()=>s.set.party??!calm.matches;
 function merge(a,b){if(a.epoch!=b.epoch)return a.epoch>b.epoch?a:b;const [n,o]=a.at>=b.at?[a,b]:[b,a],r=clean(n);
@@ -923,6 +934,11 @@ function merge(a,b){if(a.epoch!=b.epoch)return a.epoch>b.epoch?a:b;const [n,o]=a
  if(o.last>r.last){r.last=o.last;r.streak=o.streak}else if(o.last==r.last)r.streak=Math.max(r.streak,o.streak);return r}
 let s;try{s=clean(JSON.parse(localStorage.getItem(KEY)))}catch{s=fresh()}
 let ref=null,where=APP?'Saved in the app on this phone.':'Saved in this browser on this device.',timer=0,busy=false,again=false;
+// Light or dark: follows the device until someone taps the button at the top. Dark is true black, which OLED screens show by switching pixels off,
+// and the scenery turns to night and redraws less often.
+const sys=matchMedia('(prefers-color-scheme:dark)'),root=document.documentElement,dark=()=>s.set.dark??(root.dataset.theme?root.dataset.theme=='dark':sys.matches);
+function shade(){const d=dark(),b=$('#mode');root.dataset.mode=d?'dark':'light';b.innerHTML=IC[d?'sun':'moon'];b.ariaLabel=b.title=d?'Switch to light mode':'Switch to dark mode';APP?.shade?.(d);land.again()}
+sys.addEventListener('change',shade);new MutationObserver(shade).observe(root,{attributeFilter:['data-theme']});
 const local=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}};
 function save(){s.at=Date.now();local();if(ref){clearTimeout(timer);timer=setTimeout(push,900)}}
 async function push(){if(busy){again=true;return}busy=true;try{const g=await ref.get();if(g.metadata?.fromCache!==true||g.exists){if(g.exists)s=merge(s,clean(g.data()));local();await ref.set(JSON.parse(JSON.stringify(s)));where='Saved to your Claude account, so it follows you to other devices.'}}catch{where='Saved in this browser. Account sync will retry after your next lesson.'}busy=false;if(again){again=false;push()}}
@@ -995,7 +1011,7 @@ const snd=id=>`<button class="snd" data-a="say" data-v="${id}" aria-label="Liste
 function learn(){const n=next(),nu=n&&COURSE[n.u],out=n&&n.l<4&&s.set.hearts&&s.hearts<1;
  return `<div class="hero">${banner}<div class="wrap"><div class="txt"><h1>${Object.keys(s.done).length||Object.keys(s.cp).length?'¿Listo?':'Mexican Spanish, slang included'}</h1><p>${out?'You’re out of hearts. Practice your toughest lessons to earn them back, then keep going.':n?(n.l==4?`Next: the “${nu.t}” checkpoint`:`Next: ${nu.L[n.l][0]}, lesson ${n.l+1} of 4 in “${nu.t}”`):'You finished the whole course. Keep it fresh with practice.'}</p><button class="btn" data-a="${out?'earnbox':n?'go':'practice'}" ${n?`data-u="${n.u}" data-l="${n.l}"`:''}>${out?'Earn hearts back':n?(n.l==4?'Take the checkpoint':'Start lesson'):'Practice'}</button>${began()&&!s.placed&&n?'<div style="margin-top:14px"><button class="btn gold" data-a="level">Too easy? Find my level</button></div>':''}</div>${pet()}</div></div>`+
  COURSE.map((U,u)=>{const c=BG[u%4],g=c=='#ffb81c',o=open(u),full=[0,1,2,3].filter(l=>s.done[u+'-'+l]).length;
- return `<section class="unit${g?' g':''}" id="unit${u}" style="background:${c}${g?';color:#2a0f33':''}">${u<7?pico(c):''}<div class="wrap"><div class="info">${lot(u,!s.cp[u])}<div><b>Unit ${u+1}</b><h2 lang="es">${U.t}</h2><p>${U.g}</p>${s.cp[u]?`<b>Badge won</b>`:o&&full<4?`<button class="link" data-a="go" data-u="${u}" data-l="4">${s.skip[u+'-4']?'Skipped. Pass the checkpoint to win the badge':'Know this already? Test out'}</button>`:!o?`<b>Pass the unit ${u} checkpoint to unlock</b>`:''}</div></div>
+ return `<section class="unit${g?' g':''}" id="unit${u}" style="--u:${c};background:${c}${g?';color:#2a0f33':''}">${u<7?pico(c):''}<div class="wrap"><div class="info">${lot(u,!s.cp[u])}<div><b>Unit ${u+1}</b><h2 lang="es">${U.t}</h2><p>${U.g}</p>${s.cp[u]?`<b>Badge won</b>`:o&&full<4?`<button class="link" data-a="go" data-u="${u}" data-l="4">${s.skip[u+'-4']?'Skipped. Pass the checkpoint to win the badge':'Know this already? Test out'}</button>`:!o?`<b>Pass the unit ${u} checkpoint to unlock</b>`:''}</div></div>
  <ol class="path">${[...U.L.map(x=>x[0]),'Checkpoint'].map((t,l)=>{const cp=l==4,d=cp?s.cp[u]:s.done[u+'-'+l],ok=cp?o:can(u,l),now=n&&n.u==u&&n.l==l;
  return `<li style="--x:${[0,16,26,16,0][l]}"><button class="node${cp?' cp':''}${now?' now':''}" data-a="go" data-u="${u}" data-l="${l}" ${ok?'':'disabled'} aria-label="${t}${ok?'':', locked'}">${!ok?IC.lock:cp?IC.flag:d?IC.ok:IC.play}</button><span><b>${t}</b><small>${cp?(d?'Passed':'10 of 12 to pass'):d?[1,2,3].map(i=>`<span style="opacity:${i<=d?1:.3}">${IC.star}</span>`).join(''):s.skip[u+'-'+l]?'Skipped, play anytime':'6 phrases'}</small></span></li>`}).join('')}</ol></div></section>`}).join('')}
 function daily(){const q=quests(),d=day(),all=q.every(x=>x.got),wk=[...Array(7)].map((_,i)=>{const t=new Date();t.setDate(t.getDate()-6+i);return t});
@@ -1018,7 +1034,7 @@ function rewards(){const won=Object.keys(s.cp).length;
  <div><h2>Settings</h2>${WEB&&!installed()?`<div class="set"><span style="flex:1"><b>Put Órale on your home screen</b><p>${installer?'It opens like any other app and works offline.':/iPhone|iPad/.test(navigator.userAgent)?'In Safari, tap Share, then Add to Home Screen.':'Open your browser’s menu and choose Install or Add to Home screen.'}</p></span>${installer?'<button class="btn" data-a="install">Install</button>':''}</div>`:''}${[['hearts','Play with hearts','Turn off for unlimited mistakes.'],['sound','Sound effects','Chimes, trumpets, applause and spoken praise.'],['party','Animations','Piñata smash, flying candy and leaping fish.'],['slow','Slow voice','Speaks each phrase more slowly.']].map(([k,t,p])=>`<label class="set"><input type="checkbox" id="set-${k}" data-set="${k}" ${(k=='party'?party():s.set[k])?'checked':''}><span><b>${t}</b><p>${p}</p></span></label>`).join('')}
  <div class="set"><span><b>Voice</b><p>${APP&&!/MX|419|US/i.test(voice?.lang)?(voice?'Using a Spanish voice, but not a Mexican one.':'No Spanish voice found.')+' In your phone’s settings, search for “text-to-speech” and add Spanish (Mexico) or Spanish (United States).':voice?(/MX|419|US/i.test(voice.lang)?'Using a Latin American Spanish voice.':'Using a Spanish voice, but not a Mexican one. In Windows, add “Spanish (Mexico)” under Time & language, Speech.'):TTS?'Using a Claude voice, because this device has no Spanish one.':'No Spanish voice found. In Windows, add “Spanish (Mexico)” under Time & language, Speech, or open this in Microsoft Edge.'}</p></span></div>
  <div class="set"><span><b>Progress: ${s.xp} XP</b><p>${where}</p></span></div><button class="link" data-a="level" style="margin:10px 24px 0 0">Retake the level check</button><button class="link" data-a="reset" style="margin-top:10px">Start over</button></div></div></div></section>`}
-function render(){regen();const v=view(),left=quests().some(q=>q.v>=q.n&&!q.got);
+function render(){regen();shade();const v=view(),left=quests().some(q=>q.v>=q.n&&!q.got);
  $('#nav').innerHTML=[['learn','Learn'],['talk','Talk'],['daily','Daily'],['words','Phrases'],['cards','Cards'],['rewards','Rewards']].map(([k,t])=>`<a href="#${k}" ${k==v?'class="on" aria-current="page"':''}>${IC[k]}${t}${k=='daily'&&left?'<i></i>':''}</a>`).join('');
  $('#stats').innerHTML=stats();$('#main').innerHTML={learn,talk,daily,words,cards,rewards}[v]();$('#app').hidden=false;$('#play').hidden=true;land.to($('.hero'))}
 
@@ -1306,7 +1322,7 @@ const act={
  addw:e=>{const a=$('#ans');if(S.oops){a.value='';S.oops=false}a.value=(a.value.trim()+' '+e.textContent).trim();e.disabled=true;e.classList.add('used');$('#go').disabled=false},
  mic:()=>{if(!DIC)return;if(DIC.active())return DIC.stop().catch(()=>{});SP?.cancel();heard=$('#ans').value.trim();DIC.start({language:'es'}).catch(e=>{if(e?.code=='not_granted'||e?.code=='unavailable'){DIC=null;$('#mic')&&($('#mic').hidden=true);toast('Voice input isn’t available here. You can type, or use your keyboard’s microphone.')}else if(e?.code!='dismissed'&&e?.code!='stopped')toast('The microphone didn’t start. Try again in a moment.')})},
  check,quit:()=>S.first?ask('Skip the level check?','You’ll begin at lesson 1. You can take the check later from Rewards.',[['shut','Keep going'],['begin','Start at lesson 1','alt']]):S.kind=='earn'&&!S.end?ask('Leave practice?',s.hearts?`You keep the ${s.hearts==1?'heart':s.hearts+' hearts'} you have.`:'Two right answers earn your first heart.',[['shut','Keep practicing'],...(S.back&&s.hearts?[['resume',S.back.kind?'Back to my lesson':'Start lesson','gold']]:[]),['home','Leave','alt']]):ask('Leave now?','You will lose your progress in this session.',[['shut','Keep going'],['home','Leave','alt']]),
- shut:()=>$('#dlg').close(),
+ shut:()=>$('#dlg').close(),mode:()=>{s.set.dark=!dark();save();shade()},
  home:()=>{smashId++;ctl?.abort();micOff();TTS?.stop?.();$('#dlg').open&&$('#dlg').close();SP?.cancel();S=null;render();const n=next();if(view()=='learn'&&n)$('#unit'+n.u)?.scrollIntoView({block:'center'})},
  refill:()=>{s.gems-=40;s.hearts=MAX;if(S)S.dead=false;save();$('#dlg').close();if(S)check();else render()},
  claim:e=>{const q=quests().find(x=>x.k==e.dataset.v);if(q&&q.v>=q.n&&!q.got){day().got.push(q.k);s.gems+=10;save();play('coin');render()}},
