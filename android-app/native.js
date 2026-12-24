@@ -7,7 +7,7 @@
   class Synth extends EventTarget {
     voices = [];
     getVoices() { return this.voices; }
-    speak(u) { call('speak', { text: u.text, rate: u.rate }).catch(e => console.warn('speak', e.message)); }
+    speak(u) { call('speak', { text: u.text, rate: u.rate, english: /^en/.test(u.lang) }).catch(e => console.warn('speak', e.message)); }
     cancel() { call('stop').catch(() => {}); }
     async refresh() {
       const { lang } = await call('voice');

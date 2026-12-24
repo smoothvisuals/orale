@@ -50,6 +50,7 @@ check('scenery draws', await js(`!!document.querySelector('canvas')`));
 const voice = await js(`Capacitor.nativePromise('OraleSpeech','voice').then(v=>v.lang)`);
 check('Spanish voice answers', typeof voice == 'string', voice || '(emulator has none)');
 if (voice) check('speaks', await js(`Capacitor.nativePromise('OraleSpeech','speak',{text:'Hola, ¿qué onda?',rate:.92}).then(()=>true,e=>e.message)`) === true);
+if (voice) check('reads English, then Spanish again', await js(`(async()=>{const say=o=>Capacitor.nativePromise('OraleSpeech','speak',o);await say({text:'Good morning',english:true,rate:1});await say({text:'Buenos días',rate:.92});return true})().catch(e=>e.message)`) === true);
 console.log('speech input offered', await js(`Capacitor.nativePromise('OraleSpeech','canListen').then(r=>r.ok)`));
 
 check('level check is showing', await js(`!document.querySelector('#play').hidden`));

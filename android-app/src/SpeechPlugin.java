@@ -29,6 +29,7 @@ public class SpeechPlugin extends Plugin {
     private TextToSpeech tts;
     private volatile boolean ready;
     private volatile String lang = "";
+    private boolean english;
     private Boolean dark;
 
     @Override
@@ -115,6 +116,7 @@ public class SpeechPlugin extends Plugin {
     @PluginMethod
     public void voice(PluginCall call) {
         lang = pick();
+        english = false;
         call.resolve(new JSObject().put("lang", lang));
     }
 
@@ -124,6 +126,15 @@ public class SpeechPlugin extends Plugin {
             call.reject("No Spanish voice", "unavailable");
             return;
         }
+        boolean wanted = call.getBoolean("english", false);
+        if (wanted && tts.setLanguage(Locale.US) < TextToSpeech.LANG_AVAILABLE) {
+            pick();
+            english = false;
+            call.reject("No English voice", "unavailable");
+            return;
+        }
+        if (!wanted && english) pick();
+        english = wanted;
         tts.setSpeechRate(call.getFloat("rate", 1f));
         if (tts.speak(call.getString("text", ""), TextToSpeech.QUEUE_FLUSH, null, "orale") == TextToSpeech.SUCCESS) call.resolve();
         else call.reject("The voice did not start");
