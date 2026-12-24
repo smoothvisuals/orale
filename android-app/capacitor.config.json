@@ -1,0 +1,7 @@
+{
+  "appId": "io.github.smoothvisuals.orale",
+  "appName": "Órale",
+  "webDir": "www",
+  "server": { "errorPath": "update.html" },
+  "android": { "minWebViewVersion": 123 }
+}

@@ -1,0 +1,10 @@
+{
+  "name": "orale-android",
+  "private": true,
+  "description": "Wraps index.html as an Android app",
+  "dependencies": {
+    "@capacitor/android": "9.2.1",
+    "@capacitor/cli": "9.2.1",
+    "@capacitor/core": "9.2.1"
+  }
+}
