@@ -216,6 +216,9 @@ nav .ic{display:none}
 #sb{position:fixed;top:9px;right:10px;width:44px;height:44px;z-index:11;pointer-events:none;visibility:hidden}
 .sb header .wrap{padding-right:62px}
 .sb #play .top{padding-right:62px;min-height:62px;position:sticky;top:0;background:var(--bg);z-index:3}
+.santa{position:absolute;left:0;top:0;pointer-events:none;will-change:transform;opacity:.93;filter:saturate(.85) brightness(1.04)}.santa svg{width:100%;overflow:visible}
+.santa .lg{transform-box:fill-box;transform-origin:50% 0;animation:trot .36s ease-in-out infinite alternate}.santa .lg.b{animation-direction:alternate-reverse}.santa .tw{transform-box:fill-box;transform-origin:center;animation:twk .8s ease-in-out infinite alternate}
+@keyframes trot{from{transform:rotate(-20deg)}to{transform:rotate(20deg)}}@keyframes twk{from{transform:scale(.3);opacity:.3}}
 dialog{border:0;border-radius:22px;padding:26px;max-width:min(410px,92vw);background:var(--card);color:var(--ink)}
 dialog::backdrop{background:#1d0b26b0}
 dialog p{margin:10px 0 18px}dialog div{display:flex;flex-wrap:wrap;gap:12px}
@@ -516,6 +519,8 @@ const lot=(u,off)=>`<div class="lot${off?' off':''}" style="--c:${KC[(u+3)%4]}">
 const HATS={sombrero:'<ellipse cx="100" cy="50" rx="78" ry="15" fill="#c98a1a"/><ellipse cx="100" cy="46" rx="78" ry="14" fill="#ffb81c"/><path d="M68 46q4-46 32-46t32 46q-32 9-64 0z" fill="#ffb81c"/><path d="M68 44q32 9 64 0l-2-11q-30 8-60 0z" fill="#d6006f"/><path d="M34 47h9M52 54h9M95 56h10M139 54h9M157 47h9" stroke="#fff" stroke-width="4" stroke-linecap="round"/>',
 lentes:'<path d="M46 84h108" stroke="#2a0f33" stroke-width="6"/><rect x="48" y="80" width="44" height="28" rx="12" fill="#2a0f33"/><rect x="108" y="80" width="44" height="28" rx="12" fill="#2a0f33"/><path d="M56 88l10-3M116 88l10-3" stroke="#fff" stroke-width="4" stroke-linecap="round"/>',
 luchador:'<path d="M36 92q0-52 64-52t64 52q0 14-8 24l-24-6-10 10H78l-10-10-24 6q-8-10-8-24z" fill="#5a1a86"/><path d="M100 40l10 22-10 16-10-16z" fill="#ffb81c"/><ellipse cx="68" cy="94" rx="20" ry="15" fill="#ffb81c"/><ellipse cx="132" cy="94" rx="20" ry="15" fill="#ffb81c"/><ellipse cx="68" cy="94" rx="14" ry="10" fill="#fff"/><ellipse cx="132" cy="94" rx="14" ry="10" fill="#fff"/><circle cx="68" cy="94" r="7" fill="#2a0f33"/><circle cx="132" cy="94" r="7" fill="#2a0f33"/>'};
+// Worn on December 24 and 25, over sunglasses or the mask but in place of the sombrero
+const XHAT=red=>`<path d="M63 55Q64 12 102 5 146 0 157 38 141 24 130 31 137 42 138 55 100 38 63 55z" fill="${red}"/><path d="M130 31Q119 17 100 16M137 47Q130 34 118 28" fill="none" stroke="#7d0a1e" stroke-width="2.500" stroke-linecap="round" opacity=".5"/><path d="M76 34Q82 16 100 11" fill="none" stroke="#ff8f98" stroke-width="4" stroke-linecap="round" opacity=".55"/><path d="M62 57Q100 40 139 57" fill="none" stroke="#c9bfd6" stroke-width="17" stroke-linecap="round"/><path d="M62 55.500Q100 38.500 139 55.500" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round"/><g fill="#fff">${[62,72,82,92,102,112,122,132,140].map((x,i)=>`<circle cx="${x}" cy="${(48.500+((x-101)/39)**2*7+(i%2?-4:5)).toFixed(1)}" r="4.500"/>`).join('')}</g><circle cx="158" cy="43" r="11" fill="#c9bfd6"/><circle cx="157" cy="41.500" r="10" fill="#fff"/>`;
 const HN={sombrero:['Sombrero',120],lentes:['Sunglasses',80],luchador:['Luchador mask',150]};
 let clipN=0;
 const grad=(id,k,st,at='')=>`<${k}Gradient id="${id}" ${at}>${st.map(([o,c,op])=>`<stop offset="${o}" stop-color="${c}"${op!=null?` stop-opacity="${op}"`:''}/>`).join('')}</${k}Gradient>`;
@@ -533,7 +538,7 @@ function pet(mood='happy'){
  const arms=mood=='bat'?lh+`<g transform="translate(126 144)"><g class="bat">${L('M28 -10L84 -72','#4a260e',10)}${L('M28 -10L84 -72','#8f5526',7)}${L('M29 -13L82 -72','#d39a5c',2)}${L('M46 -30l5 5M58 -43l5 5M70 -56l5 5','#c9201f',5)}${tube('M0 0Q22 4 36 -18',11)}${tube('M30 -22l12 9M34 -27l11 9',4)}</g></g>`:mood=='wow'?lh+paw(162,128,200)+tube('M126 144Q152 146 162 128',11):paw(48,168,18)+tube('M74 144Q54 150 48 168',11)+paw(146,164,-14)+tube('M126 144Q142 150 146 164',11);
  const mouth=mood=='sad'?L('M74 124Q100 110 126 124','#7c2c49',3):mood=='wow'||mood=='bat'?`<path d="M67 110Q100 121 133 110 127 136 100 136T67 110z" fill="${u('m')}"/><path d="M82 128q18-11 36 0-7 8-18 8t-18-8z" fill="#e4738f"/><path d="M88 127q12-6 22-1" stroke="#ffc0cc" stroke-width="2" fill="none" stroke-linecap="round"/>`+L('M66 109Q100 120 134 109','#8c3655',2.200):L('M61 108Q72 124 100 124T139 108','#7c2c49',2.800)+L('M70 120Q84 128 100 128T130 120','#ffe3e8',2,'opacity=".6"');
  const eyeb=x=>`<ellipse cx="${x}" cy="93" rx="12.500" ry="11.500" fill="#c26486" opacity=".55"/><circle cx="${x}" cy="92" r="10.200" fill="#f9c9d4"/><circle cx="${x}" cy="92" r="8.800" fill="${u('e')}"/><ellipse cx="${x-2.500}" cy="88.200" rx="3" ry="2.400" fill="#fff"/><circle cx="${x+3.200}" cy="95.500" r="1.400" fill="#fff" opacity=".55"/>`;
- const hat=(HATS[s.hat]||'').replaceAll('#ffb81c',u('y')).replaceAll('#5a1a86',u('p'));
+ const hat=(xmas()?(s.hat=='sombrero'?'':HATS[s.hat]||'')+XHAT(u('r')):HATS[s.hat]||'').replaceAll('#ffb81c',u('y')).replaceAll('#5a1a86',u('p'));
  return `<svg class="pet" viewBox="0 0 228 226" role="img" aria-label="Chilaquil the axolotl"><defs>
 ${grad(g+'h','radial',[[0,'#ffe9ea'],[.35,'#fbbccb'],[.72,'#ec90ad'],[1,'#c1628a']],'cx=".36" cy=".22" r=".85"')}
 ${grad(g+'b','linear',[[0,'#f7afc3'],[.45,'#ee95b1'],[1,'#b5537d']],'x1="0" y1="0" x2="1" y2=".9"')}
@@ -542,7 +547,7 @@ ${grad(g+'f','linear',[[0,'#ffdfe4',.95],[.5,'#f5a9bf',.8],[1,'#d1688f',.75]],'x
 ${grad(g+'e','radial',[[0,'#3b2420'],[.55,'#140a0c'],[.8,'#1d0f10'],[.93,'#8a5a34'],[1,'#3a1d16']],'cx=".5" cy=".5" r=".5"')}
 ${grad(g+'m','linear',[[0,'#3d0a1c'],[1,'#8e2343']],'x2="0" y2="1"')}
 ${grad(g+'c','radial',[[0,'#ff6f90',.55],[1,'#ff6f90',0]])}${grad(g+'s','radial',[[0,'#3a0f28',.5],[1,'#3a0f28',0]])}
-${grad(g+'y','radial',[[0,'#ffe9a6'],[.5,'#eebb4f'],[1,'#a86d1c']],'cx=".35" cy=".25" r=".9"')}${grad(g+'p','radial',[[0,'#a06ad0'],[.55,'#5a1a86'],[1,'#2d0a4a']],'cx=".35" cy=".2" r=".9"')}
+${grad(g+'r','radial',[[0,'#ff5a66'],[.5,'#d8142f'],[1,'#8a0a20']],'cx=".35" cy=".25" r=".9"')}${grad(g+'y','radial',[[0,'#ffe9a6'],[.5,'#eebb4f'],[1,'#a86d1c']],'cx=".35" cy=".25" r=".9"')}${grad(g+'p','radial',[[0,'#a06ad0'],[.55,'#5a1a86'],[1,'#2d0a4a']],'cx=".35" cy=".2" r=".9"')}
 </defs><g transform="translate(14 6)">
 <ellipse cx="112" cy="213" rx="84" ry="8" fill="${u('s')}"/>
 <path d="M112 206C152 224 199 206 198 156 198 140 192 128 185 122 184 142 174 154 158 156 146 157 138 152 130 140z" fill="${u('f')}"/>${L('M190 140l5-3M192 150l6-1M192 160l6 1M189 170l7 3M185 179l7 5M178 188l5 7M169 195l4 8M159 201l2 8M148 205l1 8M176 148l-4-5M166 152l-3-6M156 154l-1-6','#c25a83',1.200,'opacity=".55"')}
@@ -835,9 +840,28 @@ void main(){vec2 p=gl_FragCoord.xy/R.y;float a=R.x/R.y;vec3 c;
    vec2 d=fract(g)-.5-vec2((e-.5)*.5+sin(T*1.3+e*40.)*.12,(h(id+f*31.+9.)-.5)*.5);float s=.07+.07*h(id+f*7.);
    c=mix(c,vec3(1.),(1.-smoothstep(s*.35,s*1.15,length(d)))*step(.52,e)*(.65+.08*f));}}
  c+=(h(gl_FragCoord.xy+fract(T)*91.)-.5)*.012;gl_FragColor=vec4(c,1.);}`;
+// Santa flies across the mountain, far off, at random moments on December 24 and 25
+const xmas=()=>{const d=new Date();return d.getMonth()==11&&(d.getDate()==24||d.getDate()==25)};
+const deer=(x,y,red)=>`<g transform="translate(${x} ${y})"><g fill="#6b3f1f"><path class="lg" d="M16 44l-3 14-7 9 3 2 9-9 5-14z"/><path class="lg b" d="M46 45l7 11 9 4 1-3-7-5-3-11z"/></g><path d="M9 38q-6-3-5-8 5 1 7 5z" fill="#fff3df"/><path d="M8 40q4-9 20-8 12 1 18-3 5-6 7-14l9 5q-2 14-9 22-8 9-23 8-20 1-22-10z" fill="url(#sdeer)"/><path d="M14 47q14 5 30-1-6 6-17 6-9 0-13-5z" fill="#e6c199"/><g fill="#8a5429"><path class="lg b" d="M20 46l2 14-5 10 4 1 6-11 1-14z"/><path class="lg" d="M42 46l11 8 4 9 4-1-4-11-9-9z"/></g><path d="M52 15q3-7 12-5l11 5q3 3 0 5-8 3-15 1z" fill="#a9713d"/><path d="M53 13l-7-3q0 6 6 7z" fill="#8a5429"/><circle cx="62" cy="13.500" r="1.500" fill="#1d0b16"/>${red?'<circle cx="76" cy="17" r="8" fill="#ff2a2a" opacity=".35"/><circle cx="76" cy="17" r="3.600" fill="#ff2a2a"/>':'<circle cx="76" cy="17" r="2.300" fill="#2a1510"/>'}<path d="M55 10q-5-7-2-15M53 2l-7-3M56 9q3-7 10-9M60 3l1-7" fill="none" stroke="#e8c48e" stroke-width="2.200" stroke-linecap="round"/><path d="M45 29q3 8 9 12" stroke="#d3122f" stroke-width="4" fill="none"/><circle cx="50" cy="37" r="2.600" fill="#ffd24a"/></g>`;
+const SANTA=`<svg viewBox="0 -14 470 150" aria-hidden="true"><defs><linearGradient id="sdeer" x2="0" y2="1"><stop stop-color="#bd8248"/><stop offset="1" stop-color="#7d4a22"/></linearGradient><linearGradient id="sred" x2="0" y2="1"><stop stop-color="#f0283f"/><stop offset="1" stop-color="#9c0a22"/></linearGradient><linearGradient id="sgold" x2="0" y2="1"><stop stop-color="#ffe58a"/><stop offset="1" stop-color="#d1901a"/></linearGradient></defs>
+<path d="M92 66Q150 74 192 62T258 50 324 38 384 28M92 70Q160 86 200 68T266 57 332 45 390 36" fill="none" stroke="#6b2a14" stroke-width="1.800"/>
+<path d="M8 124h102q22 0 20-20" fill="none" stroke="url(#sgold)" stroke-width="5" stroke-linecap="round"/><path d="M34 108v15M90 108v15" stroke="url(#sgold)" stroke-width="4"/>
+<rect x="17" y="34" width="19" height="19" rx="2" fill="#1f9a5a"/><path d="M26.500 34v19M17 43h19" stroke="#ffe58a" stroke-width="3"/><rect x="40" y="27" width="16" height="22" rx="2" fill="#2374c6"/><path d="M48 27v22" stroke="#fff" stroke-width="3"/>
+<path d="M10 74q-4-22 14-27 6-5 16-1 18 2 18 30z" fill="#8a5a2c"/><path d="M22 50q8 5 20-2" stroke="#ffd24a" stroke-width="3" fill="none"/>
+<path d="M58 80q-4-32 16-34 20 0 22 34z" fill="url(#sred)"/><path d="M58 73h38v7H58z" fill="#23131a"/><rect x="74" y="71.500" width="9" height="10" rx="1.500" fill="#ffd24a"/><path d="M76 52q14 2 21 14" stroke="#c2142f" stroke-width="10" fill="none" stroke-linecap="round"/><circle cx="97" cy="67" r="5.500" fill="#fff"/>
+<circle cx="78" cy="34" r="11" fill="#f3bd97"/><path d="M66 35q0 20 14 21 13-2 11-18-6 4-11 1-6 1-14-4z" fill="#fff"/><circle cx="90" cy="35" r="2.800" fill="#e8876c"/><circle cx="83.500" cy="31" r="1.500" fill="#1d0b16"/><path d="M79 38q5-3 10 1" stroke="#fff" stroke-width="3.500" stroke-linecap="round" fill="none"/>
+<path d="M66 27q2-19 15-18 9 3 9 15z" fill="url(#sred)"/><path d="M80 9Q58 2 54 20" stroke="#d3122f" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="54" cy="22" r="5" fill="#fff"/><path d="M65 28q12-6 26-2" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none"/>
+<path d="M2 62q10 6 16 8h92q14 0 14-14 0-10 9-8 8 4 0 9-4 2 0 12 2 40-36 40H42Q8 108 2 62z" fill="url(#sred)"/><path d="M2 62q10 6 16 8h92q14 0 14-14 0-10 9-8" fill="none" stroke="url(#sgold)" stroke-width="4.500" stroke-linecap="round"/><path d="M28 92q12-14 24 0t24 0 24 0" fill="none" stroke="#ffd24a" stroke-width="2.500"/>
+${deer(150,34)}${deer(216,23)}${deer(282,12)}${deer(348,1,1)}
+${[[-2,82],[8,50],[0,112],[142,96],[212,92],[280,78]].map(([x,y],i)=>`<path class="tw" style="animation-delay:${-i*.27}s" fill="#fff3b0" d="M${x} ${y-6}l1.500 4.500 4.500 1.500-4.500 1.500-1.500 4.500-1.500-4.500-4.500-1.500 4.500-1.500z"/>`).join('')}</svg>`;
+function flySanta(cv){const W=cv.clientWidth,H=cv.clientHeight;if(!W||!cv.animate)return;cv.parentNode.querySelector('.santa')?.remove();
+ const e=document.createElement('div'),w=Math.min(165,Math.max(104,W*.14)),d=Math.random()<.5?-1:1,y=H*(.3+Math.random()*.08),up=H*(.02+Math.random()*.03),ph=Math.random()*6;
+ e.className='santa';e.style.width=w+'px';e.innerHTML=SANTA;cv.after(e);
+ const at=k=>[(d>0?-w+(W+w)*k:W-(W+w)*k),y-up*(k-.5)*2+Math.sin(k*9+ph)*H*.022];
+ e.animate([...Array(25)].map((_,i)=>{const k=i/24,a=at(Math.max(0,k-.02)),b=at(Math.min(1,k+.02)),tilt=Math.atan2(b[1]-a[1],Math.abs(b[0]-a[0]))*57.3;return{transform:`translate(${at(k)[0]}px,${at(k)[1]}px) scaleX(${d}) rotate(${tilt}deg)`}}),{duration:12000+W*4+Math.random()*3000}).onfinish=()=>e.remove()}
 // It snows from December to February, by the device's own date
 const winter=()=>[11,0,1].includes(new Date().getMonth())?1:0;
-const land=(()=>{const cv=document.createElement('canvas');cv.className='land';cv.setAttribute('aria-hidden','true');let gl,uR,uT,uF,uS,fish={x:0,y:.27,d:1,t:-1e5},leap=0,raf=0,last=0,seen=true,q=1,slow=0;
+const land=(()=>{const cv=document.createElement('canvas');cv.className='land';cv.setAttribute('aria-hidden','true');let gl,uR,uT,uF,uS,fish={x:0,y:.27,d:1,t:-1e5},leap=0,sleigh=0,raf=0,last=0,seen=true,q=1,slow=0;
  let ready=false;
  // Prepared in the background: the first compile can take seconds on some PCs, so never wait on it
  function setup(){try{gl=cv.getContext('webgl',{antialias:false,alpha:false,powerPreference:'low-power'});if(!gl)return;
@@ -859,7 +883,7 @@ const land=(()=>{const cv=document.createElement('canvas');cv.className='land';c
  function draw(now){if(!ready||!gl||!cv.isConnected)return;const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;const k=Math.min(devicePixelRatio||1,2,1500/w)*q,W=Math.round(w*k),Hh=Math.round(h*k);if(cv.width!=W||cv.height!=Hh){cv.width=W;cv.height=Hh}
   gl.viewport(0,0,W,Hh);gl.uniform2f(uR,W,Hh);gl.uniform1f(uT,(now-t0)/1000);gl.uniform1f(uS,winter());gl.uniform4f(uF,fish.x,fish.y,party()?Math.max(0,(now-fish.t)/1000):9,fish.d);gl.drawArrays(gl.TRIANGLES,0,3)}
  // About 24 frames a second; drops resolution if the device can't keep up, and rests when out of sight
- function loop(now){raf=0;if(!ready||!gl||!cv.isConnected||!seen||document.hidden)return;const gap=now-last;if(gap>=32){if(last&&gap<1000){slow=gap>75?slow+1:Math.max(0,slow-1);if(slow>8&&q>.4){q*=.75;slow=0}}last=now;if(!leap)leap=now+1500;else if(now>leap)party()&&jump(now);draw(now)}raf=requestAnimationFrame(loop)}
+ function loop(now){raf=0;if(!ready||!gl||!cv.isConnected||!seen||document.hidden)return;const gap=now-last;if(gap>=32){if(last&&gap<1000){slow=gap>75?slow+1:Math.max(0,slow-1);if(slow>8&&q>.4){q*=.75;slow=0}}last=now;if(!sleigh)sleigh=now+2500;else if(now>sleigh){sleigh=now+17e3+Math.random()*22e3;if(xmas())flySanta(cv)}if(!leap)leap=now+1500;else if(now>leap)party()&&jump(now);draw(now)}raf=requestAnimationFrame(loop)}
  const go=()=>{last=0;if(!raf)raf=requestAnimationFrame(loop)};
  const io=new IntersectionObserver(e=>{seen=e.at(-1).isIntersecting;if(seen)go()}),ro=new ResizeObserver(()=>{draw(performance.now());go()});io.observe(cv);ro.observe(cv);document.addEventListener('visibilitychange',go);
  setTimeout(setup,30);
