@@ -74,7 +74,7 @@ await wait(1500);
 shot('learn-dark');
 check('dark mode switches on', await js(`document.documentElement.dataset.mode=='dark' && getComputedStyle(document.body).backgroundColor=='rgb(0, 0, 0)'`));
 await js(`document.querySelector('#mode').click()`);
-for (const tab of ['talk', 'daily', 'words', 'cards', 'rewards']) {
+for (const tab of ['talk', 'flash', 'daily', 'words', 'cards', 'rewards']) {
   await js(`location.hash='${tab}'`);
   await wait(1200);
   shot(tab);

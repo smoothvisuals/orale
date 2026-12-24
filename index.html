@@ -218,7 +218,13 @@ dialog .one{display:block;text-align:center}.bigc{width:min(230px,56vw);margin:0
 .fin{display:flex;gap:14px;align-items:center;justify-content:space-between;margin-bottom:6px}#fin{width:100%}
 .say{display:flex;gap:9px;align-items:center}.say #ans{flex:1;min-width:0;padding:11px 14px;font-size:18px}
 #mic{width:50px;height:50px;border-radius:50%;background:var(--plum);color:#fff;display:grid;place-items:center;flex:none}#mic.on{background:var(--pink);box-shadow:0 0 0 5px var(--tint)}
-nav .ic{display:none}
+nav .ic{display:none}nav small{font-size:inherit}@media(max-width:1020px){nav small{display:none}}
+.trb{margin-bottom:26px}.trb ul{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+.scene .bar{margin:0 0 12px}.scene small{align-self:center;color:var(--soft);font-size:15px;font-weight:600}
+.fcd{perspective:1400px;cursor:pointer}.fcd>div{display:grid;transform-style:preserve-3d;transition:transform .45s}.fcd.up>div{transform:rotateY(180deg)}
+.fs{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;min-height:min(330px,46vh);border-radius:24px;padding:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:15px;text-align:center;background:var(--teal);color:#fff}
+.fs.bk{transform:rotateY(180deg);background:var(--plum)}.fs .big{font-size:clamp(27px,6vw,42px);overflow-wrap:break-word;max-width:100%}.fs .snd{background:#fff;color:var(--teal)}
+#foot .two2 .btn{flex:1;margin:0}@media(prefers-reduced-motion:reduce){.fcd>div{transition:none}}
 /* Room for the sound button Claude draws itself on phones, so it never floats over Next */
 #sb{position:fixed;top:9px;right:10px;width:44px;height:44px;z-index:11;pointer-events:none;visibility:hidden}
 .sb header .wrap{padding-right:62px}
@@ -235,7 +241,7 @@ dialog p{margin:10px 0 18px}dialog div{display:flex;flex-wrap:wrap;gap:12px}
 @media(prefers-reduced-motion:no-preference){.hero .pet,.end .pet{animation:bob 3.4s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-8px)}}}
 @media(max-width:860px){
 nav{position:fixed;bottom:0;left:0;right:0;background:var(--bg);border-top:2px solid var(--line);padding:6px 8px max(6px,env(safe-area-inset-bottom));justify-content:space-around;z-index:6}
-nav a{position:relative;flex-direction:column;gap:1px;padding:5px 6px;font-size:12.5px;line-height:1.3;flex:1;justify-content:center}nav .ic{display:block}nav i{position:absolute;top:3px;right:calc(50% - 20px)}
+nav a{position:relative;flex-direction:column;gap:1px;padding:5px 1px;font-size:clamp(11px,3.2vw,12.5px);line-height:1.3;flex:1;justify-content:center}nav .ic{display:block}nav i{position:absolute;top:3px;right:calc(50% - 20px)}
 main{padding-bottom:64px}.unit .wrap,.two{grid-template-columns:minmax(0,1fr)}
 .hero .wrap{grid-template-columns:minmax(0,1fr) 40%;gap:6px;min-height:340px}.hero .txt{padding-block:62px 70px}
 }
@@ -739,7 +745,7 @@ star:I('<path d="m12 1 3.300 7.200 7.700.9-5.700 5.300L18.800 22 12 18.100 5.200
 lock:I('<path d="M6 10V7a6 6 0 0 1 12 0v3h2v12H4V10zm3 0h6V7a3 3 0 0 0-6 0z"/>'),
 snd:I('<path d="M3 9v6h4l6 5V4L7 9z"/><path d="M16 8a5 5 0 0 1 0 8M18.500 4.500a10 10 0 0 1 0 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'),
 mic:I('<path d="M12 1a4 4 0 0 0-4 4v7a4 4 0 0 0 8 0V5a4 4 0 0 0-4-4z"/><path d="M5 11v1a7 7 0 0 0 14 0v-1M12 19v4" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/>'),
-learn:I('<path d="M2 4q6-2 9 1v16q-4-3-9-1zM22 4q-6-2-9 1v16q4-3 9-1z"/>'),talk:I('<path d="M4 3h16a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-8l-6 5v-5H4a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3z"/>'),daily:I('<path d="M6 1h3v2h6V1h3v2h4v5H2V3h4zM2 10h20v12H2zm5 5v3h3v-3z"/>'),words:I('<path d="M2 4h4v4H2zM9 4h13v4H9zM2 10h4v4H2zM9 10h13v4H9zM2 16h4v4H2zM9 16h13v4H9z"/>'),cards:I('<path d="M9 1h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2zM5 5v16h12v2H4a1 1 0 0 1-1-1V5z"/>'),rewards:I('<path d="M6 2h12v2h4v3a5 5 0 0 1-5 5 6 6 0 0 1-3 3v3h4v4H6v-4h4v-3a6 6 0 0 1-3-3 5 5 0 0 1-5-5V4h4z"/>'),
+learn:I('<path d="M2 4q6-2 9 1v16q-4-3-9-1zM22 4q-6-2-9 1v16q4-3 9-1z"/>'),talk:I('<path d="M4 3h16a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-8l-6 5v-5H4a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3z"/>'),daily:I('<path d="M6 1h3v2h6V1h3v2h4v5H2V3h4zM2 10h20v12H2zm5 5v3h3v-3z"/>'),words:I('<path d="M2 4h4v4H2zM9 4h13v4H9zM2 10h4v4H2zM9 10h13v4H9zM2 16h4v4H2zM9 16h13v4H9z"/>'),flash:I('<path d="M4 7h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2zM4 3.500h16V5H4zM6 .5h12V2H6z"/><path d="M9.500 10.500v8l6-4z" fill="var(--bg)"/>'),cards:I('<path d="M9 1h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2zM5 5v16h12v2H4a1 1 0 0 1-1-1V5z"/>'),rewards:I('<path d="M6 2h12v2h4v3a5 5 0 0 1-5 5 6 6 0 0 1-3 3v3h4v4H6v-4h4v-3a6 6 0 0 1-3-3 5 5 0 0 1-5-5V4h4z"/>'),
 ok:I('<path d="m4 13 5 5L20 6"/>',0),x:I('<path d="M5 5l14 14M19 5 5 19"/>',0),flag:I('<path d="M5 2h3v1h12l-3 5 3 5H8v9H5z"/>'),play:I('<path d="M7 3v18l14-9z"/>')};
 
 const eyes='<circle cx="38" cy="50" r="5" fill="#2a0f33"/><circle cx="62" cy="50" r="5" fill="#2a0f33"/>';
@@ -1139,13 +1145,17 @@ const pico=c=>`<svg class="pico" viewBox="0 0 1200 20" preserveAspectRatio="none
 
 /* ---------- Saved progress ---------- */
 const KEY='orale-v1',MAX=5,REGEN=18e5;
-const fresh=()=>({v:1,epoch:0,at:0,xp:0,gems:30,hearts:MAX,hAt:0,streak:0,last:'',freeze:0,done:{},cp:{},box:{},hist:{},day:{},own:[],hat:'',miles:[],placed:0,skip:{},cards:{},talk:{},weak:{},set:{hearts:true,sound:true,slow:false,read:true}});
+const fresh=()=>({v:1,epoch:0,at:0,xp:0,gems:30,hearts:MAX,hAt:0,streak:0,last:'',freeze:0,done:{},cp:{},box:{},hist:{},day:{},own:[],hat:'',miles:[],placed:0,skip:{},cards:{},talk:{},weak:{},miss:{},fc:{},set:{hearts:true,sound:true,slow:false,read:true,enfirst:false}});
 const N=(x,d=0)=>Number.isFinite(x)?x:d;
 function clean(o){const r=fresh();if(!o||typeof o!='object')return r;
  for(const k of['epoch','at','xp','gems','hAt','streak','freeze','placed'])r[k]=Math.max(0,N(o[k],r[k]));
  r.hearts=Math.min(99,Math.max(0,N(o.hearts,MAX)));for(const k in o.cards||{})if(/^\d+$/.test(k)&&+k<54&&Array.isArray(o.cards[k])){const g=Math.max(0,N(o.cards[k][0])|0);r.cards[k]=[g,Math.min(Math.max(0,g-1),Math.max(0,N(o.cards[k][1])|0))]};if(/^\d{4}-\d\d-\d\d$/.test(o.last))r.last=o.last;
  for(const k in o.talk||{})if(/^[a-z]{3,9}$/.test(k)&&[1,2,3].includes(o.talk[k]))r.talk[k]=o.talk[k];
  for(const k in o.weak||{})if(/^[0-7]-[0-3]$/.test(k)&&N(o.weak[k])>0)r.weak[k]=Math.min(99,N(o.weak[k]));
+ for(const k in o.miss||{})if(W[k]&&N(o.miss[k])>0)r.miss[k]=Math.min(20,N(o.miss[k]));
+ for(const k in o.fc||{})if(W[k]&&o.fc[k])r.fc[k]=1;
+ // Progress saved before single misses were counted: start from the weakest phrases in lessons that had mistakes
+ if(!o.miss)for(const k in o.box||{})if(W[k]&&o.box[k]?.[0]===1&&r.weak[k.slice(0,3)])r.miss[k]=1;
  for(const k in o.done||{})if(/^\d-\d$/.test(k))r.done[k]=N(o.done[k],1);
  for(const k in o.cp||{})if(COURSE[k])r.cp[k]=N(o.cp[k],1);
  for(const k in o.skip||{})if(/^[0-7]-[0-4]$/.test(k)&&o.skip[k])r.skip[k]=1;
@@ -1241,7 +1251,7 @@ const began=()=>Object.keys(s.done).length+Object.keys(s.cp).length>0,isNew=()=>
 const open=u=>u==0||!!(s.cp[u-1]||s.cp[u]||s.skip[u-1+'-4']||s.skip[u+'-4']);
 const can=(u,l)=>open(u)&&(l==0||!!(s.cp[u]||s.skip[u+'-4']||s.done[u+'-'+(l-1)]||s.skip[u+'-'+(l-1)]));
 function next(){for(let u=0;u<COURSE.length;u++)if(!s.cp[u]&&!s.skip[u+'-4']){for(let l=0;l<4;l++)if(!s.done[u+'-'+l]&&!s.skip[u+'-'+l])return{u,l};return{u,l:4}}return null}
-const view=()=>['talk','daily','words','cards','rewards'].includes(location.hash.slice(1))?location.hash.slice(1):'learn';
+const view=()=>['talk','flash','daily','words','cards','rewards'].includes(location.hash.slice(1))?location.hash.slice(1):'learn';
 const stats=()=>`<span aria-label="${streak()} day streak">${IC.flame}${streak()}</span><span aria-label="${s.gems} gems">${IC.gem}${s.gems}</span><span aria-label="${s.set.hearts?s.hearts+' hearts':'Unlimited hearts'}">${IC.heart}${s.set.hearts?s.hearts:'∞'}</span>`;
 const reg=w=>w.f=='v'?'<span class="tag v">Vulgar</span>':w.f=='f'?'<span class="tag">Friends only</span>':'';
 const snd=id=>`<button class="snd" data-a="say" data-v="${id}" aria-label="Listen">${IC.snd}</button>`;
@@ -1272,8 +1282,32 @@ function rewards(){const won=Object.keys(s.cp).length;
  <div class="set"><span><b>Voice</b><p>${APP&&!/MX|419|US/i.test(voice?.lang)?(voice?'Using a Spanish voice, but not a Mexican one.':'No Spanish voice found.')+' In your phone’s settings, search for “text-to-speech” and add Spanish (Mexico) or Spanish (United States).':voice?(/MX|419|US/i.test(voice.lang)?'Using a Latin American Spanish voice.':'Using a Spanish voice, but not a Mexican one. In Windows, add “Spanish (Mexico)” under Time & language, Speech.'):TTS?'Using a Claude voice, because this device has no Spanish one.':'No Spanish voice found. In Windows, add “Spanish (Mexico)” under Time & language, Speech, or open this in Microsoft Edge.'}</p></span></div>
  <div class="set"><span><b>Progress: ${s.xp} XP</b><p>${where}</p></span></div><button class="link" data-a="level" style="margin:10px 24px 0 0">Retake the level check</button><button class="link" data-a="reset" style="margin-top:10px">Start over</button></div></div></div></section>`}
 function render(){regen();shade();const v=view(),left=quests().some(q=>q.v>=q.n&&!q.got);
- $('#nav').innerHTML=[['learn','Learn'],['talk','Talk'],['daily','Daily'],['words','Phrases'],['cards','Cards'],['rewards','Rewards']].map(([k,t])=>`<a href="#${k}" ${k==v?'class="on" aria-current="page"':''}>${IC[k]}${t}${k=='daily'&&left?'<i></i>':''}</a>`).join('');
- $('#stats').innerHTML=stats();$('#main').innerHTML={learn,talk,daily,words,cards,rewards}[v]();$('#app').hidden=false;$('#play').hidden=true;land.to($('.hero'))}
+ $('#nav').innerHTML=[['learn','Learn'],['talk','Talk'],['flash','<span>Flash<small>cards</small></span>'],['daily','Daily'],['words','Phrases'],['cards','Lotería'],['rewards','Rewards']].map(([k,t])=>`<a href="#${k}" ${k==v?'class="on" aria-current="page"':''}>${IC[k]}${t}${k=='daily'&&left?'<i></i>':''}</a>`).join('');
+ $('#stats').innerHTML=stats();$('#main').innerHTML={learn,talk,flash,daily,words,cards,rewards}[v]();$('#app').hidden=false;$('#play').hidden=true;land.to($('.hero'))}
+
+/* ---------- Flashcards ----------
+   Decks: key, title, what is inside, which lotería painting to show, and the lessons whose phrases belong to it.
+   Slang is every friends-only phrase. The trouble deck fills itself from misses, worst first. */
+const DECKS=[['hola','Greetings and manners','Hello, goodbye, please and thanks',45,'0-0 0-1 0-3'],['charla','Everyday talk','Yes, no, and talking about yourself',20,'0-2 1-2 1-3'],['gente','People and family','Friends, relatives and what they’re like',2,'1-0 1-1 6-1'],['comida','Food and drink','Taco stands, restaurants and snacks',27,'2-0 2-1 2-2 2-3'],['calle','Money and getting around','Paying, haggling, buses and directions',21,'3-0 3-1'],['tiempo','Time and plans','Running late, and how soon “soon” is',22,'3-3 6-2'],['animo','Feelings and reactions','Joy, shock, sympathy and moods',26,'4-0 4-1 4-2 4-3'],['fiesta','Parties and love','Going out, flirting and breaking up',40,'5-0 5-1'],['chamba','Work and texting','On the job and on the phone',42,'5-2 5-3'],['mexico','Mexico, not Spain','Words that change across the ocean',15,'1-3 2-1 3-2'],['local','Sound like a local','Everyday verbs, grammar and real chat',23,'6-0 7-2 7-3'],['dichos','Sayings and idioms','From sleepy shrimp to three-footed cats',29,'7-0 7-1'],['jerga','Street slang','Everything you’d only say to friends',3,''],['fuerte','Strong language','Adults only. Know it before you use it',1,'6-3']]
+ .map(([k,t,d,a,l])=>({k,t,d,a,ids:l?l.split(' ').flatMap(x=>COURSE[x[0]].L[x[2]].ids):Object.keys(W).filter(i=>W[i].f=='f')}));
+const PILE=12,tough=()=>Object.keys(s.miss).sort((a,b)=>s.miss[b]-s.miss[a]||s.box[a]?.[0]-s.box[b]?.[0]);
+const deckOf=k=>k=='duro'?{k,t:'Trouble phrases',ids:tough()}:DECKS.find(d=>d.k==k),known=d=>d.ids.filter(i=>s.fc[i]).length;
+function flash(){const T=tough();
+ return `<section class="page"><div class="wrap"><h1>Flashcards</h1><p>Pick a category, think of the answer, then flip the card. Cards you don’t know yet come up first.</p>
+ <div class="feat trb"><h2>Trouble phrases</h2>${T.length?`<p>${T.length==1?'The phrase you miss':`The ${T.length} phrases you miss`} most in your lessons, hardest first. ${T.length==1?'It leaves':'They leave'} this deck as you get better.</p><ul>${T.slice(0,4).map(i=>`<li><b lang="es-MX">${W[i].es}</b> ${W[i].en}</li>`).join('')}${T.length>4?`<li>and ${T.length-4} more</li>`:''}</ul><button class="btn gold" data-a="flash" data-v="duro">Study trouble phrases</button>`:'<p>Nothing here right now. Any phrase you miss in a lesson lands in this deck by itself.</p>'}</div>
+ <div class="chips" role="group" aria-label="Side to show first">${[[0,'Spanish first'],[1,'English first']].map(([v,t])=>`<button data-a="side" data-v="${v}" aria-pressed="${!!v==s.set.enfirst}">${t}</button>`).join('')}</div>
+ <div class="scenes">${DECKS.map(d=>{const n=known(d),m=d.ids.length;return `<div class="scene"><div class="pic">${paintArt(LOT[d.a][2],LOT[d.a][3])}</div><div><h3>${d.t}</h3><p>${d.d}</p><div class="bar" role="img" aria-label="${n} of ${m} known"><i style="width:${n/m*100}%"></i></div><div class="row"><button class="btn" data-a="flash" data-v="${d.k}" aria-label="Study ${d.t}">Study</button><small>${n==m?'All known':`${n} of ${m} known`}</small></div></div></div>`}).join('')}</div></div></section>`}
+function flashStart(k){const d=deckOf(k),q=(k=='duro'?d.ids:mix(d.ids).sort((a,b)=>!!s.fc[a]-!!s.fc[b]||(s.miss[b]||0)-(s.miss[a]||0))).slice(0,PILE);if(!q.length)return act.home();
+ S={kind:'flash',deck:k,q,n:q.length,again:{},ok:0};$('#app').hidden=true;$('#play').hidden=false;flashCard()}
+function flashCard(){const w=W[S.q[0]],en=s.set.enfirst,E=`<div class="big">${w.en}</div>`,M=`${snd(w.id)}<div class="big" lang="es-MX">${w.es}</div>`,P=$('#play');S.up=false;
+ P.innerHTML=`<div class="top"><button data-a="quit" aria-label="Leave">${IC.x}</button><div class="bar" role="img" aria-label="${S.n-S.q.length} of ${S.n} done"><i style="width:${(S.n-S.q.length)/S.n*100}%"></i></div></div><div id="body"><h2>${deckOf(S.deck).t}</h2><div class="fcd" data-a="flip"><div><div class="fs">${en?E:M}${reg(w)}</div><div class="fs bk" inert>${en?M:E}<p>${w.y}</p><p>${w.n}</p></div></div></div></div><div id="foot"></div>`;
+ flashFoot();P.scrollTop=0;if(!en)tapSay(w.say)}
+function flashFoot(){$('#foot').innerHTML=S.up?'<div class="two2"><button class="btn alt" data-a="fno">Still learning</button><button class="btn" id="go" data-a="fyes">Got it</button></div>':'<div class="two2"><button class="btn" id="go" data-a="flip">Flip the card</button></div>';$('#go').focus({preventScroll:true})}
+function flip(){S.up=!S.up;const [a,b]=document.querySelectorAll('.fs');$('.fcd').classList.toggle('up',S.up);a.inert=S.up;b.inert=!S.up;play('tap');if(S.up==s.set.enfirst)tapSay(W[S.q[0]].say);flashFoot()}
+function flashMark(ok){const id=S.q.shift();if(ok){if(!S.again[id]){S.ok++;s.fc[id]=1;trouble(id,-.5)}play('pair')}else{S.again[id]=1;delete s.fc[id];S.q.splice(3,0,id);play('tap')}
+ if(S.q.length){save();return flashCard()}
+ const d=day();s.xp+=5;d.xp+=5;s.hist[ds()]=(s.hist[ds()]||0)+5;const was=s.last,mile=tick(),D=deckOf(S.deck),k=known(D),left=D.ids.length;S.end={};save();SP?.cancel();play('fanfare');
+ $('#play').innerHTML=`<div id="body"><div class="end">${pet('wow')}<h1>${S.ok==S.n?'You knew them all':'Cards done'}</h1><p>${S.deck=='duro'?(left?`${left} phrase${left>1?'s':''} still in your trouble deck.`:'Your trouble deck is empty. ¡Qué padre!'):`You know ${k} of ${left} in “${D.t}”.`}</p><div class="nums"><div><b>+5</b>XP</div><div><b>${S.ok} of ${S.n}</b>first try</div></div>${was!=s.last?`<p class="gem">${IC.flame}${s.streak} day streak${mile?`, plus ${mile} bonus gems`:''}</p>`:''}<div class="row"><button class="btn" id="go" data-a="home">Done</button>${left?`<button class="btn alt" data-a="flash" data-v="${S.deck}">${S.deck!='duro'&&k<left?'More cards':'Go again'}</button>`:''}</div></div></div>`}
 
 /* ---------- Building a session ---------- */
 let S=null;
@@ -1358,6 +1392,8 @@ function near(a,b){if(Math.abs(a.length-b.length)>1||b.length<6)return false;let
 function learnt(id,ok){const b=s.box[id];if(!b){S.fresh++;day().words++}const n=b?Math.min(5,Math.max(1,b[0]+(ok?1:-1))):1;s.box[id]=[n,today()+(ok?[0,1,2,4,8,16][n]:0)]}
 // Mistakes per lesson: first-try misses add up, and getting phrases right in practice works them off
 function track(q,ok){const k=q.t=='sit'?q.u+'-'+q.l:W[q.id].u+'-'+W[q.id].l,v=(s.weak[k]||0)+(ok?(S.kind=='lesson'||S.kind=='cp'?0:-.5):1);if(v>0)s.weak[k]=Math.min(99,v);else delete s.weak[k]}
+// The same for single phrases. These fill the trouble deck in Flashcards
+function trouble(id,d){const v=(s.miss[id]||0)+d;if(v>0)s.miss[id]=Math.min(20,v);else delete s.miss[id]}
 const seen=(u,l)=>COURSE[u].L[l].ids.filter(i=>s.box[i]),shaky=(u,l)=>seen(u,l).filter(i=>s.box[i][0]<2).length;
 // Lessons the learner has met, hardest first: misses, then weak phrases, then missing stars
 function toughest(){const a=[];COURSE.forEach((U,u)=>U.L.forEach((_,l)=>{const m=seen(u,l),k=u+'-'+l;if(m.length)a.push({u,l,v:(s.weak[k]||0)*1.5+m.reduce((x,i)=>x+(5-s.box[i][0])*.2,0)+(s.done[k]?(3-s.done[k])*.8:0)})}));return a.length?a.sort((x,y)=>y.v-x.v):[{u:0,l:0,v:0}]}
@@ -1374,7 +1410,7 @@ function check(){const q=cur();if(S.end)return;if(S.kind=='place'){if(S.sel!=nul
  else{if(S.sel==null)return;ok=S.sel===right()}
  const said=q.t=='tiles'?q.p.join():q.t=='type'?norm($('#ans').value):S.sel;
  if(!ok&&re&&re.said===said)return toast('Change your answer first, then check it again.');
- const count=ok=>{if(q.r)return;S.total++;track(q,ok);if(ok)S.right++;if(q.id)learnt(q.id,ok)};
+ const count=ok=>{if(q.r)return;S.total++;track(q,ok);if(ok)S.right++;if(q.id){learnt(q.id,ok);trouble(q.id,ok?-.5:1)}};
  const no=ok?'':amiss(q,$('#ans')?.value||'');
  if(!ok&&!re){S.retry={said,no,gone:q.o?S.sel:null};S.sel=null;S.combo=0;count(false);play('bad');save();paint();const a=$('#ans');if(a){a.focus();a.select()}return}
  S.st=ok?'good':'bad';if(ok){S.combo++;S.best=Math.max(S.best,S.combo)}else S.combo=0;const c=q.t=='sit'&&COURSE[q.u].L[q.l][2];
@@ -1560,7 +1596,7 @@ const act={
  resume:()=>{const b=S.back;$('#dlg').open&&$('#dlg').close();SP?.cancel();if(b.kind){S=b;S.dead=false;check()}else start('lesson',...b.go)},
  pick:e=>{const q=cur();S.sel=q.o[+e.dataset.i];sayPick(q,S.sel);paint();$('#go').focus({preventScroll:true})},
  put:e=>{const q=cur();q.p.push(+e.dataset.i);tapSay(q.w[+e.dataset.i]);paint()},unput:e=>{cur().p.splice(+e.dataset.i,1);paint()},
- pair:e=>{const q=cur(),v=e.dataset.v;q.bad=null;if(!q.a||q.a[0]==v[0]){q.a=q.a==v?null:v}else{if(q.a.slice(1)==v.slice(1)){const w=W[v.slice(1)];q.ok.push(w.id);q.why=['good',`<b lang="es-MX">${w.es}</b> = ${w.en}<p>${w.y}</p>`];play('pair')}else{const [l,r]=(q.a[0]=='L'?[q.a,v]:[v,q.a]).map(x=>W[x.slice(1)]);q.bad=[q.a,v];q.why=['bad',`<b>Not a pair</b><div>${es(l.es)} isn’t “${r.en}”.</div><p>${l.y}</p>`];play('bad')}q.a=null}const w=W[v.slice(1)];v[0]=='L'?tapSay(w.say):tapSay(w.en,true);paint()},
+ pair:e=>{const q=cur(),v=e.dataset.v;q.bad=null;if(!q.a||q.a[0]==v[0]){q.a=q.a==v?null:v}else{if(q.a.slice(1)==v.slice(1)){const w=W[v.slice(1)];q.ok.push(w.id);q.why=['good',`<b lang="es-MX">${w.es}</b> = ${w.en}<p>${w.y}</p>`];play('pair')}else{const [l,r]=(q.a[0]=='L'?[q.a,v]:[v,q.a]).map(x=>W[x.slice(1)]);trouble(l.id,.5);q.bad=[q.a,v];q.why=['bad',`<b>Not a pair</b><div>${es(l.es)} isn’t “${r.en}”.</div><p>${l.y}</p>`];play('bad')}q.a=null}const w=W[v.slice(1)];v[0]=='L'?tapSay(w.say):tapSay(w.en,true);paint()},
  skip:()=>{if(S.retry)S.retry={};S.steps[S.i]=choice('mean',cur().id);S.sel=null;step()},
  pack:openPack,show:e=>{show=e.dataset.v;render()},card:e=>cardBox(+e.dataset.v),sayc:e=>say(LOT[+e.dataset.v][0]),
  give:e=>{const i=+e.dataset.v;if(!give(i))return;toast('Thank you! 10 hearts added. You have '+s.hearts+'.');if(S){$('#pr').innerHTML='<button class="btn" id="go" data-a="home">Continue</button>';return}render();if($('#dlg').open)cardBox(i)},
@@ -1573,7 +1609,8 @@ const act={
  hint:()=>{S.hint=words6(TALK[S.c].g[S.i]);talkPaint()},reveal:()=>{if(S.mode=='c'&&!S.idea){if(S.said)return toast('Try answering his last question, even in English.');S.idea={es:TALK[S.c].g[0].ans,en:TALK[S.c].g[0].cue}}S.show=true;talkPaint();if(voice)act.saymodel()},
  addw:e=>{const a=$('#ans');if(S.oops){a.value='';S.oops=false}a.value=(a.value.trim()+' '+e.textContent).trim();e.disabled=true;e.classList.add('used');$('#go').disabled=false},
  mic:()=>{if(!DIC)return;if(DIC.active())return DIC.stop().catch(()=>{});SP?.cancel();heard=$('#ans').value.trim();DIC.start({language:'es'}).catch(e=>{if(e?.code=='not_granted'||e?.code=='unavailable'){DIC=null;$('#mic')&&($('#mic').hidden=true);toast('Voice input isn’t available here. You can type, or use your keyboard’s microphone.')}else if(e?.code!='dismissed'&&e?.code!='stopped')toast('The microphone didn’t start. Try again in a moment.')})},
- check,quit:()=>S.first?ask('Skip the level check?','You’ll begin at lesson 1. You can take the check later from Rewards.',[['shut','Keep going'],['begin','Start at lesson 1','alt']]):S.kind=='earn'&&!S.end?ask('Leave practice?',s.hearts?`You keep the ${s.hearts==1?'heart':s.hearts+' hearts'} you have.`:'Two right answers earn your first heart.',[['shut','Keep practicing'],...(S.back&&s.hearts?[['resume',S.back.kind?'Back to my lesson':'Start lesson','gold']]:[]),['home','Leave','alt']]):ask('Leave now?','You will lose your progress in this session.',[['shut','Keep going'],['home','Leave','alt']]),
+ flash:e=>flashStart(e.dataset.v),side:e=>{s.set.enfirst=e.dataset.v=='1';save();render()},flip,fyes:()=>flashMark(true),fno:()=>flashMark(false),
+ check,quit:()=>S.kind=='flash'?act.home():S.first?ask('Skip the level check?','You’ll begin at lesson 1. You can take the check later from Rewards.',[['shut','Keep going'],['begin','Start at lesson 1','alt']]):S.kind=='earn'&&!S.end?ask('Leave practice?',s.hearts?`You keep the ${s.hearts==1?'heart':s.hearts+' hearts'} you have.`:'Two right answers earn your first heart.',[['shut','Keep practicing'],...(S.back&&s.hearts?[['resume',S.back.kind?'Back to my lesson':'Start lesson','gold']]:[]),['home','Leave','alt']]):ask('Leave now?','You will lose your progress in this session.',[['shut','Keep going'],['home','Leave','alt']]),
  shut:()=>$('#dlg').close(),mode:()=>{s.set.dark=!dark();save();shade()},
  home:()=>{smashId++;ctl?.abort();micOff();TTS?.stop?.();$('#dlg').open&&$('#dlg').close();SP?.cancel();S=null;render();const n=next();if(view()=='learn'&&n)$('#unit'+n.u)?.scrollIntoView({block:'center'})},
  refill:()=>{s.gems-=40;s.hearts=MAX;if(S)S.dead=false;save();$('#dlg').close();if(S)check();else render()},
