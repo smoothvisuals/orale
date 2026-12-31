@@ -9,7 +9,8 @@ A free, game-style app for learning **Mexican** Spanish and slang, with Chilaqui
 - 8 units and 32 lessons, from greetings to sayings, with a checkpoint at the end of each unit
 - A quick level check, so you can skip what you already know
 - A short explanation after every answer, right or wrong, and answers read aloud when you tap them
-- Flashcards in 14 categories, plus a deck of the phrases you miss most
+- A phrase of the day with its own short practice
+- Flashcards in 28 categories, 14 of them everyday conversations, plus a deck of the phrases you miss most
 - 10 everyday conversations, such as the corner store, the taco stand and dinner with the in-laws
 - A different piñata to smash after every lesson
 - 54 lotería cards to collect, from common to ultimate rare

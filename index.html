@@ -220,7 +220,9 @@ dialog .one{display:block;text-align:center}.bigc{width:min(230px,56vw);margin:0
 #mic{width:50px;height:50px;border-radius:50%;background:var(--plum);color:#fff;display:grid;place-items:center;flex:none}#mic.on{background:var(--pink);box-shadow:0 0 0 5px var(--tint)}
 nav .ic{display:none}nav small{font-size:inherit}@media(max-width:1020px){nav small{display:none}}
 .trb{margin-bottom:26px}.trb ul{list-style:none;margin:0;padding:0;display:grid;gap:5px}
-.scene .bar{margin:0 0 12px}.scene small{align-self:center;color:var(--soft);font-size:15px;font-weight:600}
+.potd{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:14px 18px;margin-block:14px 18px}.potd h2{font-size:17px;margin-bottom:8px}
+.pd{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.pd>div{flex:1 1 180px}.pd b{font-size:20px}.pd .btn{padding:10px 18px}@media(max-width:480px){.pd .btn{flex:1 0 100%}}.fcd .who{background:#fff;color:#2a0f33}
+.dh{margin-top:30px}.dh+p{margin-bottom:20px}.scene .bar{margin:0 0 12px}.scene small{align-self:center;color:var(--soft);font-size:15px;font-weight:600}
 .fcd{perspective:1400px;cursor:pointer}.fcd>div{display:grid;transform-style:preserve-3d;transition:transform .45s}.fcd.up>div{transform:rotateY(180deg)}
 .fs{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;min-height:min(330px,46vh);border-radius:24px;padding:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:15px;text-align:center;background:var(--teal);color:#fff}
 .fs.bk{transform:rotateY(180deg);background:var(--plum)}.fs .big{font-size:clamp(27px,6vw,42px);overflow-wrap:break-word;max-width:100%}.fs .snd{background:#fff;color:var(--teal)}
@@ -725,6 +727,195 @@ That doubts someone will make it, but you want to go.|That turns down food, and 
 
 const W={},UW=COURSE.map(()=>[]);
 COURSE.forEach((U,u)=>U.L.forEach((l,i)=>{l.ids=l[1].split('\n').map((r,k)=>{const [es,en,n,f,say]=r.split('|'),id=[u,i,k].join('-');W[id]={id,u,l:i,es,en,n,f,say:say||es,y:REASON[u*24+i*6+k]};UW[u].push(id);return id})}));
+const PH=Object.keys(W).length;
+/* Everyday conversations, for the flashcards only. One per category, in order: key, title, summary, picture,
+   then a line per card: Y (you say) or T (they say), Spanish, English, why, and f for friends only. */
+const CONVO=`vecino|Small talk|Weather and family with a neighbor|4
+Y|Buenas, ¿cómo amaneció?|Morning, how are you today?|Literally “how did you wake up?” A warm morning greeting, here in the polite “usted” form.
+T|Muy bien, gracias a Dios, ¿y usted?|Very well, thank God, and you?|“Gracias a Dios” is an everyday add-on, like “thankfully”.
+Y|Aquí andamos, todo tranquilo|Getting along, all calm|Literally “here we go around”. People say “we” even when they only mean themselves.
+T|Qué calor está haciendo, ¿verdad?|It's so hot out, isn't it?|Spanish uses “hacer” for weather: it “makes” heat. “¿Verdad?” asks you to agree.
+Y|Sí, está pesadísimo|Yes, it's brutal|“Pesado” is heavy, and the ending “-ísimo” pushes it to the extreme.
+T|Dicen que al rato va a llover|They say it's going to rain later|“Va a” plus a verb is the everyday future: “it is going to rain”.
+Y|Ojalá, ya hace falta|I hope so, we need it|“Ojalá” is “hopefully”, and “hace falta” says something is needed.
+T|¿Y cómo está la familia?|And how's the family?|A normal question here, even from someone who barely knows your family.
+Y|Todos bien, gracias por preguntar|Everyone's fine, thanks for asking|“Gracias por” plus a verb says what the thanks is for.
+T|Me los saluda, por favor|Say hi to them for me, please|“Los” is “them”, so it is “greet them for me”.
+Y|Claro, de su parte|Of course, I'll tell them|Literally “on your behalf”: you will pass the greeting on from them.
+T|Ándele, que tenga buen día|Alright, have a good day|“Ándele” is the polite form of “ándale”. Here it wraps up the chat.
+# conocer|Meeting someone new|Introductions at a get-together|5
+Y|Hola, creo que no nos conocemos|Hi, I don't think we've met|“Conocer” is for knowing people. For knowing facts, it is “saber”.
+T|No, soy Ana, amiga de Luis|No, I'm Ana, Luis's friend|Spanish has no ’s, so it is “friend of Luis”.
+Y|Qué gusto conocerte, Ana|Great to meet you, Ana|The “te” on the end of “conocer” is “you”: “to meet you”.
+T|Igualmente. ¿De dónde eres?|Likewise. Where are you from?|“Igualmente” hands the same kind words back to you.
+Y|Soy de fuera, pero me encanta aquí|I'm from out of town, but I love it here|“De fuera” is “from outside”. “Me encanta” is literally “it enchants me”.
+T|Yo soy de Puebla, pero vivo acá|I'm from Puebla, but I live here|“Acá” is “here”, a little looser than “aquí”.
+Y|¿Y a qué te dedicas?|And what do you do for work?|Literally “what do you devote yourself to?”
+T|Soy maestra de primaria|I'm an elementary school teacher|Jobs take no “un” or “una”: you say “I am teacher”.
+Y|¡Qué padre! ¿Y te gusta?|That's great! And do you like it?|“¿Te gusta?” is really “does it please you?”
+T|La verdad, sí, me encanta|Honestly, yes, I love it|“La verdad” is “the truth”, used the way English uses “honestly”.
+Y|¿Y cómo conoces a Luis?|And how do you know Luis?|When a person receives the action, Spanish adds a small “a”: “conoces a Luis”.
+T|De la escuela, desde chiquitos|From school, since we were little|“Chiquito” is “chico”, small, with an affectionate ending.
+# amigo|Catching up|Running into an old friend|52
+T|¡Qué milagro! ¿Dónde andabas?|Long time no see! Where have you been?|Literally “what a miracle!”, said to someone you haven't seen in ages.
+Y|Con mucho trabajo, ¿y tú qué tal?|Swamped with work, how about you?|“Con mucho trabajo” is “with a lot of work”. No verb needed.
+T|Ahí la llevo, no me quejo|Getting by, can't complain|“Ahí la llevo” says you are managing: not great, not bad.|f
+Y|¿Qué has hecho últimamente?|What have you been up to lately?|“Has hecho” is “have you done”. “Hecho” is an irregular form of “hacer”.
+T|Me cambié de casa hace un mes|I moved a month ago|You “change house” in Spanish. “Hace un mes” is “a month ago”.
+Y|¿En serio? ¿Y qué tal la colonia?|Really? And how's the neighborhood?|“Colonia” is Mexico's word for a city neighborhood.
+T|Muy tranquila, me gusta mucho|Very quiet, I like it a lot|“Tranquila” ends in “-a” because it describes “la colonia”.
+Y|¿Y tus papás cómo están?|And how are your parents?|In Mexico “papás” is the usual word for mom and dad together.
+T|Bien, ya sabes, como siempre|Good, you know, same as always|“Ya sabes” is “you already know”, a filler just like “you know”.
+Y|Te extrañé un buen|I missed you a lot|“Extrañar” is to miss someone. “Un buen” is slang for “a lot”.|f
+T|Yo también. Hay que vernos más|Me too. We should see each other more|“Hay que” plus a verb says what needs to be done.
+Y|Sí, no hay que perdernos|Yes, let's not lose touch|Literally “we mustn't lose each other”.
+# planes|Making plans|Setting up a movie night|34
+Y|¿Qué vas a hacer el sábado?|What are you doing on Saturday?|“Vas a hacer” is “are you going to do”. Days take “el” where English says “on”.
+T|Nada, ¿por qué? ¿Qué plan hay?|Nothing, why? What's the plan?|“Por qué”, two words with an accent, is “why”. “Porque” is “because”.
+Y|¿Quieres ir al cine?|Do you want to go to the movies?|“Al” is “a” and “el” squeezed into one word.
+T|Sí, va. ¿Qué quieres ver?|Yeah, sure. What do you want to see?|“Va” on its own is a quick yes to a plan.|f
+Y|La que tú quieras|Whichever one you want|“La” stands for “la película”. It is “quieras”, not “quieres”, because the choice is still open.
+T|¿A qué hora te queda bien?|What time works for you?|“Quedar bien” here is “to suit”: what time suits you?
+Y|Como a las siete|Around seven|“Como” is “like”, so this is “like at seven”.
+T|Mejor a las ocho, salgo tarde|Better at eight, I get off late|“Salgo” is “I leave”, from “salir”. Here it means leaving work.
+Y|Perfecto. ¿Dónde nos vemos?|Perfect. Where shall we meet?|Literally “where do we see each other?”
+T|Paso por ti, si quieres|I'll pick you up, if you want|“Pasar por” someone is to come by and get them.
+Y|Sí, te mando mi ubicación|Yes, I'll send you my location|“Ubicación” is the word for a location you share from your phone.
+T|Órale, te aviso cuando salga|Cool, I'll let you know when I leave|“Avisar” is to give a heads-up. It is “salga”, not “salgo”, because it hasn't happened yet.|f
+# telefono|On the phone|Asking for someone and leaving a message|19
+T|¿Bueno?|Hello?|How Mexico answers the phone. In person, you would say “hola” instead.
+Y|Hola, ¿está Carlos?|Hi, is Carlos there?|“Está” alone is enough to ask if someone is there.
+T|¿De parte de quién?|Who's calling?|Literally “on behalf of whom?”, the polite way to ask.
+Y|Habla Alex, del trabajo|This is Alex, from work|“Habla” is “speaks”: on the phone you say who is speaking.
+T|Permítame, déjeme ver si está|One moment, let me see if he's here|“Permítame” is “allow me”, a polite way to ask you to hold.
+Y|Gracias, aquí espero|Thanks, I'll hold|“Espero” is “I wait”, so it is “I wait here”.
+T|Fíjese que acaba de salir|I'm sorry, he just stepped out|“Fíjese que” softens bad news. “Acaba de” plus a verb is “just did it”.
+Y|¿Sabe a qué hora regresa?|Do you know what time he'll be back?|“Regresar” is Mexico's everyday verb for coming back.
+T|Como en una hora, yo creo|In about an hour, I think|“Yo creo” is “I believe”, added at the end to sound less certain.
+Y|¿Le puedo dejar un recado?|Can I leave him a message?|A “recado” is a message that someone passes on for you.
+T|Claro, dígame|Of course, go ahead|“Dígame” is “tell me”, in the polite form.
+Y|Que me llame cuando pueda, por favor|Please have him call me when he can|Starting with “que” passes a request along: “that he call me”.
+# tienda|At the corner store|Milk, eggs and paying in cash|43
+T|Buenas, ¿qué le damos?|Hi, what can I get you?|Literally “what do we give you?”, heard at shops and stands.
+Y|¿Tiene leche?|Do you have milk?|“Tiene” is the polite “you have”. Spanish adds no word for “do”.
+T|Sí, al fondo, en el refri|Yes, at the back, in the fridge|“Refri” is short for “refrigerador”. Spain says “nevera”.
+Y|¿Me da medio kilo de huevo?|Can I get half a kilo of eggs?|Mexico often sells eggs by weight, and then “huevo” stays singular.
+T|Sí, claro. ¿Algo más?|Yes, of course. Anything else?|“Algo” is something and “más” is more.
+Y|Un refresco, por favor|A soda, please|“Refresco” is the usual Mexican word for a soda.
+T|¿Frío o al tiempo?|Cold or room temperature?|“Al tiempo” is for a drink that hasn't been chilled.
+Y|Frío. ¿Cuánto le debo?|Cold. How much do I owe you?|“Deber” is to owe, and “le” is a polite “you”.
+T|Son ochenta y cinco pesos|That's eighty-five pesos|It is “son”, they are, because there are many pesos.
+Y|¿Acepta tarjeta?|Do you take cards?|“Tarjeta” is card. Many small shops take only cash, so it is worth asking.
+T|Nada más efectivo, una disculpa|Cash only, sorry|“Nada más” is “only”. “Una disculpa” is “an apology”.
+Y|No hay problema, aquí tiene|No problem, here you go|“Aquí tiene” is “here you have it”, said as you hand something over.
+# ropa|Shopping for clothes|Sizes, colors and trying it on|12
+T|¿Le puedo ayudar en algo?|Can I help you with something?|“Le” is the polite “you”, and “en algo” is “with something”.
+Y|Nada más estoy viendo, gracias|Just looking, thanks|“Nada más” is “only”, so you are “only looking”.
+T|Si necesita algo, me dice|If you need anything, let me know|“Me dice” is “you tell me”, softer than giving an order.
+Y|Oiga, ¿tiene esta playera en azul?|Excuse me, do you have this T-shirt in blue?|“Playera” is Mexico's T-shirt. Spain says “camiseta”.
+T|Sí, ¿qué talla busca?|Yes, what size are you looking for?|“Talla” is a clothing size. “Buscar” already includes the “for”.
+Y|Mediana, creo|Medium, I think|“Mediana” ends in “-a” to match “talla”.
+T|Aquí está. ¿Se la quiere probar?|Here it is. Do you want to try it on?|“Probarse” is to try on. The “la” is “la playera”.
+Y|Sí, ¿dónde están los probadores?|Yes, where are the fitting rooms?|“Probadores” comes from “probar”, to try.
+T|Al fondo a la derecha|At the back on the right|So common that people joke every bathroom in Mexico is “al fondo a la derecha”.
+Y|Me queda un poco grande|It's a little big on me|“Me queda” tells how clothes fit you.
+T|Le traigo una más chica|I'll bring you a smaller one|“Chico” is Mexico's everyday word for small.
+Y|Esta sí me queda, me la llevo|This one does fit, I'll take it|The “sí” adds stress: this one does. “Me la llevo” is “I take it with me”.
+# mesa|Eating out|From getting a table to dessert|35
+T|Buenas tardes, ¿cuántos son?|Good afternoon, how many of you?|Literally “how many are you?”
+Y|Somos dos|There are two of us|Spanish says “we are two”.
+T|Pasen. ¿Qué les traigo de tomar?|Come in. What can I bring you to drink?|In Mexico “tomar” is the everyday verb for drinking.
+Y|Dos aguas de jamaica, por favor|Two hibiscus waters, please|A sweet, cold drink made from hibiscus flowers. Say “ha-MY-ka”.
+T|¿Ya saben qué van a ordenar?|Do you know what you're going to order?|“Ya” is “already”: do you already know?
+Y|¿Con qué viene el mole?|What does the mole come with?|“Viene” is “it comes”. The question starts with “with what”.
+T|Con pollo, arroz y tortillas|With chicken, rice and tortillas|Like in English, there is no need to repeat “it comes”.
+Y|Para mí el mole, por favor|The mole for me, please|“Para mí” is “for me”, the simplest way to order.
+T|¿Todo bien? ¿Les falta algo?|Is everything okay? Do you need anything?|“Faltar” is to be missing: “is something missing for you?”
+Y|¿Nos trae más salsa, por favor?|Could you bring us more salsa, please?|A simple “do you bring us…?” is the polite way to ask.
+T|¿Van a querer postre?|Will you want dessert?|“Van a querer” is “are you going to want”.
+Y|No, gracias, así estamos bien|No, thanks, we're fine|“Así” is “like this”: we are fine as we are.
+# taxi|Taking a taxi|Prices, routes and chatting on the way|47
+Y|Buenas, ¿me lleva al centro?|Hi, can you take me downtown?|“Llevar” is to take someone somewhere. “El centro” is downtown.
+T|Sí, súbale|Yes, hop in|“Subir” is to get in. The “le” on the end only adds friendliness.
+Y|¿Como cuánto me cobra?|About how much will you charge me?|“Cobrar” is to charge. If there is no meter, ask before you set off.
+T|Unos ciento veinte|About a hundred and twenty|“Unos” in front of a number is “about”.
+Y|Está bien, vámonos|That's fine, let's go|“Vámonos” is “vamos” plus “nos”. The first “s” drops out.
+T|¿Por dónde quiere que me vaya?|Which way do you want me to go?|It is “vaya”, not “voy”, because you want someone else to do it.
+Y|Por donde haya menos tráfico|Whichever way has less traffic|It is “haya”, not “hay”, because you don't know yet which way that is.
+T|¿Y qué le ha parecido la ciudad?|And what do you think of the city so far?|“Parecer” is to seem: “how has the city seemed to you?”
+Y|Me ha encantado la comida|I've loved the food|The food does the enchanting, so it is “ha”, not “he”.
+T|Ya llegamos. ¿Aquí está bien?|We're here. Is this spot okay?|“Ya llegamos” is “we already arrived”.
+Y|Sí, aquí me bajo. Gracias|Yes, I'll get out here. Thanks|“Bajarse” is to get out, the opposite of “subirse”.
+T|A usted, que le vaya bien|Thank you, take care|“A usted” is short for “thanks to you”.
+# direccion|Asking for directions|Finding the subway on foot|36
+Y|Disculpe, ¿dónde queda el metro?|Excuse me, where's the subway?|“Quedar” is a common way to say where a place is.
+T|Está aquí cerca, a tres cuadras|It's near here, three blocks away|“Cerca” is near. The “a” gives the distance.
+Y|¿Me puedo ir caminando?|Can I walk there?|Literally “can I go walking?”
+T|Sí, son como diez minutos|Yes, it's about ten minutes|It is “son”, they are, because there are ten of them.
+Y|¿Para dónde me voy?|Which way do I go?|“Para dónde” is “toward where”.
+T|Váyase derecho hasta el semáforo|Go straight until the traffic light|“Derecho” is straight and “derecha” is right. Listen for the last letter.
+Y|¿Y luego?|And then?|“Luego” is “then”. Two words keep the directions coming.
+T|Ahí da vuelta a la izquierda|There you turn left|In Mexico you “give a turn”: “dar vuelta”.
+Y|Derecho y luego a la izquierda, ¿no?|Straight and then left, right?|Repeating it back is a great way to check. “¿No?” asks “is that right?”
+T|Exacto, está enfrente del parque|Exactly, it's across from the park|“Enfrente de” is “across from”. “De” and “el” join into “del”.
+Y|¿Y es seguro por ahí?|And is it safe around there?|“Seguro” is safe. “Por ahí” is “around there”.
+T|Sí, no se preocupe|Yes, don't worry|“Preocuparse” is to worry. With a friend it is “no te preocupes”.
+# farmacia|At the pharmacy|Saying what hurts and getting help|51
+T|Buenas tardes, ¿qué se le ofrece?|Good afternoon, how can I help you?|A very courteous phrase, close to “what would you like?”
+Y|Me duele mucho la garganta|My throat really hurts|It is “la garganta”, not “my”: the “me” already says whose it is.
+T|¿Desde cuándo?|Since when?|“Desde” is since and “cuándo” is when.
+Y|Desde ayer en la noche|Since last night|“Ayer en la noche” is “yesterday at night”.
+T|¿Tiene fiebre o tos?|Do you have a fever or a cough?|You may also hear “calentura” for a fever.
+Y|Tos sí, pero fiebre no|A cough yes, but no fever|You can answer each part with just “sí” or “no” after it.
+T|¿Tiene alergia a algún medicamento?|Are you allergic to any medicine?|“Algún” is “alguno” cut short before a masculine word.
+Y|Que yo sepa, no|Not that I know of|“Sepa” comes from “saber”, to know: “that I know, no”.
+T|Le recomiendo que vea al doctor|I recommend you see the doctor|After “recomiendo que” the verb changes, so “ve” becomes “vea”.
+Y|¿Hay un consultorio por aquí?|Is there a doctor's office around here?|Many pharmacies in Mexico have a low-cost doctor's office next door.
+T|Sí, aquí al lado, sin cita|Yes, right next door, no appointment|“Sin” is without. “Cita” is an appointment, and also a date.
+Y|Muchas gracias, voy para allá|Thank you very much, I'll head over there|“Para allá” is “toward over there”.
+# casa|Mornings at home|Waking up, breakfast and chores|0
+T|Ya levántate, se hace tarde|Get up now, it's getting late|“Levántate” is “get yourself up”. The “ya” adds hurry.
+Y|Cinco minutitos más|Just five more minutes|“Minutitos” makes the minutes sound tiny, so it is easier to say yes.
+T|¿Dormiste bien?|Did you sleep well?|“Dormiste” is “you slept”. The tone turns it into a question.
+Y|Más o menos, me desperté temprano|So-so, I woke up early|“Más o menos” is “more or less”.
+T|¿Qué quieres desayunar?|What do you want for breakfast?|“Desayunar” is a verb: to have breakfast.
+Y|Unos huevitos con frijoles|Some eggs with beans|Food often gets a small ending like “-itos”, just to sound homey.
+T|Te toca lavar los trastes|It's your turn to wash the dishes|“Te toca” is “it's your turn”. “Trastes” is Mexico's word for dishes.
+Y|Ahorita los lavo|I'll wash them in a bit|“Los” is “them”. “Ahorita” leaves it open when that will be.
+T|¿Ya te vas?|Are you leaving already?|“Irse” is to leave, and “ya” is “already”.
+Y|Sí, ¿has visto mis llaves?|Yes, have you seen my keys?|“Visto” is “seen”, an irregular form of “ver”.
+T|En la mesa. ¿A qué hora llegas?|On the table. What time will you be home?|“Llegas” is “you arrive”. The present is fine for later today.
+Y|Como a las seis, yo te aviso|Around six, I'll let you know|“Avisar” is to give someone a heads-up.
+# visita|At someone's house|Being a good guest|6
+T|¡Pásale, estás en tu casa!|Come in, make yourself at home!|Literally “you are in your house”, a classic Mexican welcome.
+Y|Gracias, qué bonita casa|Thanks, what a lovely house|“Qué” plus a describing word is “what a…!”
+T|Siéntate donde gustes|Sit wherever you like|“Gustes” is a courteous way to say “you like”.
+Y|Te traje un pastel|I brought you a cake|“Traje” is “I brought”, from “traer”. In Mexico “pastel” is cake.
+T|¡Ay, no te hubieras molestado!|Oh, you shouldn't have!|Literally “you wouldn't have bothered yourself”.
+Y|No es nada, con mucho gusto|It's nothing, my pleasure|“Con mucho gusto” is “with much pleasure”.
+T|¿Te ofrezco algo de tomar?|Can I offer you something to drink?|“Ofrezco” is “I offer”, from “ofrecer”.
+Y|Un vasito de agua, por favor|A glass of water, please|“Vaso” is a glass. “Vasito” makes the request sound small and polite.
+T|¿Te sirvo más?|Shall I serve you some more?|Expect this question more than once. “Sirvo” is “I serve”.
+Y|Ya no, gracias, estuvo delicioso|No more, thanks, it was delicious|“Ya no” is “not anymore”, kinder than a flat “no”.
+T|¿Tan pronto? Quédate otro ratito|So soon? Stay a little longer|“Quédate” is “stay”. “Ratito” is a little while.
+Y|Ya es tarde, pero gracias por todo|It's late, but thanks for everything|“Gracias por todo” is a warm way to end a visit.
+# arreglar|Getting something fixed|Calling about the hot water|53
+Y|Hola, se descompuso el boiler|Hi, the water heater broke down|“Descomponerse” is to break down. “Boiler” is borrowed from English.
+T|¿Qué le pasa?|What's wrong with it?|“Pasar” is to happen: “what is happening to it?”
+Y|No prende y no hay agua caliente|It won't turn on and there's no hot water|“Prender” is Mexico's everyday verb for turning something on.
+T|¿Desde cuándo está así?|How long has it been like that?|Spanish uses the present: “since when is it like this?”
+Y|Desde el lunes|Since Monday|Days of the week take “el” and no capital letter.
+T|¿Ya revisó el gas?|Did you check the gas already?|“Revisar” is to check something over.
+Y|Sí, y sí hay gas|Yes, and there is gas|The second “sí” adds stress: there is gas.
+T|Puedo ir mañana en la mañana|I can come tomorrow morning|The first “mañana” is tomorrow and the second is morning.
+Y|¿No puede venir hoy?|Can't you come today?|“Venir” is to come here. The person coming says “ir”, to go.
+T|Déjeme ver... como a las cinco|Let me see... around five|“Déjeme” is “let me”, in the polite form.
+Y|Sí, por favor. ¿Cuánto cobra?|Yes, please. How much do you charge?|“Cobrar” is to charge. Asking the price first is normal.
+T|Depende, primero lo reviso|It depends, I'll check it first|“Lo” is “it”, the boiler, and it goes before the verb.`.split('\n# ').map(d=>{const [h,...L]=d.split('\n'),[k,t,g,a]=h.split('|');
+ return{k,t,d:g,a:+a,talk:1,ids:L.map((r,i)=>{const [who,es,en,y,f]=r.split('|'),id=k+'-'+i;W[id]={id,k,who,es,en,y,n:y,f,say:es};return id})}});
+/* Phrase of the day: the same for everyone, from the lessons and the lines “you say” above, minus vulgar ones,
+   text-message spellings and lines that only make sense inside their conversation. The step visits them all before repeating. */
+const DAYS=Object.keys(W).filter(i=>{const w=W[i];return w.f!='v'&&w.who!='T'&&!/^5-3-[0-3]$|^0-3-5$/.test(i)&&!/\b(Ana|Luis|Carlos|Alex)\b|^Mediana|sí hay gas/.test(w.es)}),phraseOf=n=>DAYS[(n+22)*101%DAYS.length];
 const BG=['#d6006f','#5a1a86','#ffb81c','#006a72'],KC=['#ff9ccb','#c9a4ec','#ffd98a','#9fe0dc'];
 
 /* ---------- Where it runs ----------
@@ -1161,7 +1352,7 @@ function clean(o){const r=fresh();if(!o||typeof o!='object')return r;
  for(const k in o.skip||{})if(/^[0-7]-[0-4]$/.test(k)&&o.skip[k])r.skip[k]=1;
  for(const k in o.box||{})if(W[k]&&Array.isArray(o.box[k]))r.box[k]=[Math.min(5,Math.max(1,N(o.box[k][0],1))),N(o.box[k][1])];
  for(const k in o.hist||{})if(/^\d{4}-\d\d-\d\d$/.test(k))r.hist[k]=N(o.hist[k]);
- if(o.day&&/^\d{4}-\d\d-\d\d$/.test(o.day.d))r.day={d:o.day.d,xp:N(o.day.xp),les:N(o.day.les),perf:N(o.day.perf),combo:N(o.day.combo),words:N(o.day.words),reto:N(o.day.reto),got:(Array.isArray(o.day.got)?o.day.got:[]).filter(x=>typeof x=='string')};
+ if(o.day&&/^\d{4}-\d\d-\d\d$/.test(o.day.d))r.day={d:o.day.d,xp:N(o.day.xp),les:N(o.day.les),perf:N(o.day.perf),combo:N(o.day.combo),words:N(o.day.words),reto:N(o.day.reto),dia:N(o.day.dia),got:(Array.isArray(o.day.got)?o.day.got:[]).filter(x=>typeof x=='string')};
  r.own=(Array.isArray(o.own)?o.own:[]).filter(x=>HATS[x]);r.hat=HATS[o.hat]?o.hat:'';r.miles=(Array.isArray(o.miles)?o.miles:[]).filter(Number.isFinite);
  for(const k in r.set)if(o.set&&typeof o.set[k]=='boolean')r.set[k]=o.set[k];for(const k of['party','dark'])if(typeof o.set?.[k]=='boolean')r.set[k]=o.set[k];return r}
 // Piñata animation: follows the device's reduced-motion setting until the learner chooses
@@ -1198,7 +1389,7 @@ function tick(){const t=ds();if(s.last==t)return 0;const miss=s.last?today()-dn(
 function regen(){if(s.hearts<MAX){const n=Math.floor((Date.now()-s.hAt)/REGEN);if(n>0){s.hearts=Math.min(MAX,s.hearts+n);s.hAt+=n*REGEN}}}
 const POOL=[['xp','Earn 40 XP',40],['les','Finish 2 lessons',2],['perf','Finish a lesson with no mistakes',1],['combo','Get 8 answers right in a row',8],['words','Meet 6 new phrases',6]];
 function quests(){const d=day(),h=today()%POOL.length;let q=[['reto','Play today’s challenge',1],POOL[h],POOL[(h+2)%POOL.length]];
- if(Object.keys(s.box).length>=Object.keys(W).length-6)q=q.map(x=>x[0]=='words'?POOL[0]:x);return [...new Set(q)].map(([k,t,n])=>({k,t,n,v:Math.min(n,d[k]||0),got:d.got.includes(k)}))}
+ if(Object.keys(s.box).filter(i=>!W[i].k).length>=PH-6)q=q.map(x=>x[0]=='words'?POOL[0]:x);return [...new Set(q)].map(([k,t,n])=>({k,t,n,v:Math.min(n,d[k]||0),got:d.got.includes(k)}))}
 
 /* ---------- Sound ---------- */
 let voice=null;const SP=window.speechSynthesis;
@@ -1255,14 +1446,16 @@ const view=()=>['talk','flash','daily','words','cards','rewards'].includes(locat
 const stats=()=>`<span aria-label="${streak()} day streak">${IC.flame}${streak()}</span><span aria-label="${s.gems} gems">${IC.gem}${s.gems}</span><span aria-label="${s.set.hearts?s.hearts+' hearts':'Unlimited hearts'}">${IC.heart}${s.set.hearts?s.hearts:'∞'}</span>`;
 const reg=w=>w.f=='v'?'<span class="tag v">Vulgar</span>':w.f=='f'?'<span class="tag">Friends only</span>':'';
 const snd=id=>`<button class="snd" data-a="say" data-v="${id}" aria-label="Listen">${IC.snd}</button>`;
+function potd(){const w=W[phraseOf(today())],d=day().dia;
+ return `<div class="potd"><h2>Phrase of the day</h2><div class="pd">${snd(w.id)}<div><b lang="es-MX">${w.es}</b> ${reg(w)}<div>${w.en}</div></div><button class="btn gold" data-a="dia">${d?'Practice again':'Practice it'}</button></div></div>`}
 function learn(){const n=next(),nu=n&&COURSE[n.u],out=n&&n.l<4&&s.set.hearts&&s.hearts<1;
- return `<div class="hero">${banner}<div class="wrap"><div class="txt"><h1>${Object.keys(s.done).length||Object.keys(s.cp).length?'¿Listo?':'Mexican Spanish, slang included'}</h1><p>${out?'You’re out of hearts. Practice your toughest lessons to earn them back, then keep going.':n?(n.l==4?`Next: the “${nu.t}” checkpoint`:`Next: ${nu.L[n.l][0]}, lesson ${n.l+1} of 4 in “${nu.t}”`):'You finished the whole course. Keep it fresh with practice.'}</p><button class="btn" data-a="${out?'earnbox':n?'go':'practice'}" ${n?`data-u="${n.u}" data-l="${n.l}"`:''}>${out?'Earn hearts back':n?(n.l==4?'Take the checkpoint':'Start lesson'):'Practice'}</button>${began()&&!s.placed&&n?'<div style="margin-top:14px"><button class="btn gold" data-a="level">Too easy? Find my level</button></div>':''}</div>${pet()}</div></div>`+
+ return `${isNew()?'':`<div class="wrap">${potd()}</div>`}<div class="hero">${banner}<div class="wrap"><div class="txt"><h1>${Object.keys(s.done).length||Object.keys(s.cp).length?'¿Listo?':'Mexican Spanish, slang included'}</h1><p>${out?'You’re out of hearts. Practice your toughest lessons to earn them back, then keep going.':n?(n.l==4?`Next: the “${nu.t}” checkpoint`:`Next: ${nu.L[n.l][0]}, lesson ${n.l+1} of 4 in “${nu.t}”`):'You finished the whole course. Keep it fresh with practice.'}</p><button class="btn" data-a="${out?'earnbox':n?'go':'practice'}" ${n?`data-u="${n.u}" data-l="${n.l}"`:''}>${out?'Earn hearts back':n?(n.l==4?'Take the checkpoint':'Start lesson'):'Practice'}</button>${began()&&!s.placed&&n?'<div style="margin-top:14px"><button class="btn gold" data-a="level">Too easy? Find my level</button></div>':''}</div>${pet()}</div></div>`+
  COURSE.map((U,u)=>{const c=BG[u%4],g=c=='#ffb81c',o=open(u),full=[0,1,2,3].filter(l=>s.done[u+'-'+l]).length;
  return `<section class="unit${g?' g':''}" id="unit${u}" style="--u:${c};background:${c}${g?';color:#2a0f33':''}">${u<7?pico(c):''}<div class="wrap"><div class="info">${lot(u,!s.cp[u])}<div><b>Unit ${u+1}</b><h2 lang="es">${U.t}</h2><p>${U.g}</p>${s.cp[u]?`<b>Badge won</b>`:o&&full<4?`<button class="link" data-a="go" data-u="${u}" data-l="4">${s.skip[u+'-4']?'Skipped. Pass the checkpoint to win the badge':'Know this already? Test out'}</button>`:!o?`<b>Pass the unit ${u} checkpoint to unlock</b>`:''}</div></div>
  <ol class="path">${[...U.L.map(x=>x[0]),'Checkpoint'].map((t,l)=>{const cp=l==4,d=cp?s.cp[u]:s.done[u+'-'+l],ok=cp?o:can(u,l),now=n&&n.u==u&&n.l==l;
  return `<li style="--x:${[0,16,26,16,0][l]}"><button class="node${cp?' cp':''}${now?' now':''}" data-a="go" data-u="${u}" data-l="${l}" ${ok?'':'disabled'} aria-label="${t}${ok?'':', locked'}">${!ok?IC.lock:cp?IC.flag:d?IC.ok:IC.play}</button><span><b>${t}</b><small>${cp?(d?'Passed':'10 of 12 to pass'):d?[1,2,3].map(i=>`<span style="opacity:${i<=d?1:.3}">${IC.star}</span>`).join(''):s.skip[u+'-'+l]?'Skipped, play anytime':'6 phrases'}</small></span></li>`}).join('')}</ol></div></section>`}).join('')}
 function daily(){const q=quests(),d=day(),all=q.every(x=>x.got),wk=[...Array(7)].map((_,i)=>{const t=new Date();t.setDate(t.getDate()-6+i);return t});
- return `<section class="page"><div class="wrap"><h1>Daily challenges</h1><p>New ones every midnight. Claim all three to open the piñata.</p><div class="two"><div>${q.map(x=>`<div class="quest"><h3>${x.t}</h3><div class="bar" role="img" aria-label="${x.v} of ${x.n}"><i style="width:${x.v/x.n*100}%"></i></div>${x.got?`<span class="gem">${IC.ok}</span>`:x.v>=x.n?`<button class="btn gold" data-a="claim" data-v="${x.k}">Claim 10</button>`:`<span class="gem">${IC.gem}10</span>`}</div>`).join('')}
+ return `<section class="page"><div class="wrap"><h1>Daily challenges</h1><p>New ones every midnight. Claim all three to open the piñata.</p>${potd()}<div class="two"><div>${q.map(x=>`<div class="quest"><h3>${x.t}</h3><div class="bar" role="img" aria-label="${x.v} of ${x.n}"><i style="width:${x.v/x.n*100}%"></i></div>${x.got?`<span class="gem">${IC.ok}</span>`:x.v>=x.n?`<button class="btn gold" data-a="claim" data-v="${x.k}">Claim 10</button>`:`<span class="gem">${IC.gem}10</span>`}</div>`).join('')}
  <div class="quest" style="border:0"><div style="display:flex;gap:16px;align-items:center"><svg viewBox="0 -4 100 104" width="84" aria-hidden="true">${ART[5]}</svg><div><h3>Piñata bonus</h3>${d.got.includes('chest')?'Opened. Come back tomorrow.':'25 extra gems'}</div></div>${d.got.includes('chest')?'<span></span>':`<button class="btn gold" data-a="chest" ${all?'':'disabled'}>Break it</button>`}</div></div>
  <div><div class="feat"><h2>Reto del día</h2><p>Eight quick questions from the phrases you know, weakest first. Costs no hearts.</p><button class="btn gold" data-a="reto">${d.reto?'Play again':'Play today’s challenge'}</button></div>
  <h3 style="margin-top:28px">${streak()} day streak</h3><div class="week">${wk.map(t=>`<div class="${s.hist[ds(t)]?'y':''}">${IC.fl}<span>${t.toLocaleDateString('en',{weekday:'short'})}</span></div>`).join('')}</div><p style="color:var(--soft)">One session a day keeps it alive. Bonus gems at 3, 7, 14, 30 and 100 days.</p></div></div></div></section>`}
@@ -1270,7 +1463,7 @@ const strip=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 function rows(q=''){const k=Object.keys(s.box).filter(i=>!q||strip(W[i].es+' '+W[i].en).includes(strip(q)));
  return k.map(i=>{const w=W[i];return `<div class="word">${snd(i)}<div><b lang="es-MX">${w.es}</b> ${reg(w)}<div>${w.en}</div><p>${w.n}</p></div><div class="str" role="img" aria-label="Strength ${s.box[i][0]} of 5">${[1,2,3,4,5].map(n=>`<i class="${n<=s.box[i][0]?'y':''}"></i>`).join('')}</div></div>`}).join('')||`<p style="padding:20px 0">${q?'No phrase matches that search.':'Your phrases appear here after your first lesson.'}</p>`}
 function words(){const n=Object.keys(s.box).length,due=Object.values(s.box).filter(b=>b[1]<=today()).length;
- return `<section class="page"><div class="wrap"><h1>Phrasebook</h1><p>${n} of ${Object.keys(W).length} phrases met${n?`, ${due} ready to review`:''}. Practice earns back a heart.</p><button class="btn" data-a="practice" ${n?'':'disabled'} style="margin-bottom:24px">Practice weak phrases</button><input id="q" type="search" placeholder="Search Spanish or English" aria-label="Search phrases"><div id="rows">${rows()}</div></div></section>`}
+ return `<section class="page"><div class="wrap"><h1>Phrasebook</h1><p>${n} of ${PH+Object.keys(s.box).filter(i=>W[i].k).length} phrases met${n?`, ${due} ready to review`:''}. Practice earns back a heart.</p><button class="btn" data-a="practice" ${n?'':'disabled'} style="margin-bottom:24px">Practice weak phrases</button><input id="q" type="search" placeholder="Search Spanish or English" aria-label="Search phrases"><div id="rows">${rows()}</div></div></section>`}
 function rewards(){const won=Object.keys(s.cp).length;
  return `<section class="page"><div class="wrap"><h1>Rewards</h1><p>Pass a checkpoint to win its unit badge. You have ${won} of 8.</p><div class="cards">${COURSE.map((_,u)=>lot(u,!s.cp[u])).join('')}</div>
  <div class="two"><div><h2>Shop</h2>
@@ -1289,18 +1482,18 @@ function render(){regen();shade();const v=view(),left=quests().some(q=>q.v>=q.n&
    Decks: key, title, what is inside, which lotería painting to show, and the lessons whose phrases belong to it.
    Slang is every friends-only phrase. The trouble deck fills itself from misses, worst first. */
 const DECKS=[['hola','Greetings and manners','Hello, goodbye, please and thanks',45,'0-0 0-1 0-3'],['charla','Everyday talk','Yes, no, and talking about yourself',20,'0-2 1-2 1-3'],['gente','People and family','Friends, relatives and what they’re like',2,'1-0 1-1 6-1'],['comida','Food and drink','Taco stands, restaurants and snacks',27,'2-0 2-1 2-2 2-3'],['calle','Money and getting around','Paying, haggling, buses and directions',21,'3-0 3-1'],['tiempo','Time and plans','Running late, and how soon “soon” is',22,'3-3 6-2'],['animo','Feelings and reactions','Joy, shock, sympathy and moods',26,'4-0 4-1 4-2 4-3'],['fiesta','Parties and love','Going out, flirting and breaking up',40,'5-0 5-1'],['chamba','Work and texting','On the job and on the phone',42,'5-2 5-3'],['mexico','Mexico, not Spain','Words that change across the ocean',15,'1-3 2-1 3-2'],['local','Sound like a local','Everyday verbs, grammar and real chat',23,'6-0 7-2 7-3'],['dichos','Sayings and idioms','From sleepy shrimp to three-footed cats',29,'7-0 7-1'],['jerga','Street slang','Everything you’d only say to friends',3,''],['fuerte','Strong language','Adults only. Know it before you use it',1,'6-3']]
- .map(([k,t,d,a,l])=>({k,t,d,a,ids:l?l.split(' ').flatMap(x=>COURSE[x[0]].L[x[2]].ids):Object.keys(W).filter(i=>W[i].f=='f')}));
+ .map(([k,t,d,a,l])=>({k,t,d,a,ids:l?l.split(' ').flatMap(x=>COURSE[x[0]].L[x[2]].ids):Object.keys(W).filter(i=>W[i].f=='f')})).concat(CONVO);
 const PILE=12,tough=()=>Object.keys(s.miss).sort((a,b)=>s.miss[b]-s.miss[a]||s.box[a]?.[0]-s.box[b]?.[0]);
 const deckOf=k=>k=='duro'?{k,t:'Trouble phrases',ids:tough()}:DECKS.find(d=>d.k==k),known=d=>d.ids.filter(i=>s.fc[i]).length;
 function flash(){const T=tough();
- return `<section class="page"><div class="wrap"><h1>Flashcards</h1><p>Pick a category, think of the answer, then flip the card. Cards you don’t know yet come up first.</p>
+ return `<section class="page"><div class="wrap"><h1>Flashcards</h1><p>Pick a category, think of the answer, then flip the card.</p>
  <div class="feat trb"><h2>Trouble phrases</h2>${T.length?`<p>${T.length==1?'The phrase you miss':`The ${T.length} phrases you miss`} most in your lessons, hardest first. ${T.length==1?'It leaves':'They leave'} this deck as you get better.</p><ul>${T.slice(0,4).map(i=>`<li><b lang="es-MX">${W[i].es}</b> ${W[i].en}</li>`).join('')}${T.length>4?`<li>and ${T.length-4} more</li>`:''}</ul><button class="btn gold" data-a="flash" data-v="duro">Study trouble phrases</button>`:'<p>Nothing here right now. Any phrase you miss in a lesson lands in this deck by itself.</p>'}</div>
  <div class="chips" role="group" aria-label="Side to show first">${[[0,'Spanish first'],[1,'English first']].map(([v,t])=>`<button data-a="side" data-v="${v}" aria-pressed="${!!v==s.set.enfirst}">${t}</button>`).join('')}</div>
- <div class="scenes">${DECKS.map(d=>{const n=known(d),m=d.ids.length;return `<div class="scene"><div class="pic">${paintArt(LOT[d.a][2],LOT[d.a][3])}</div><div><h3>${d.t}</h3><p>${d.d}</p><div class="bar" role="img" aria-label="${n} of ${m} known"><i style="width:${n/m*100}%"></i></div><div class="row"><button class="btn" data-a="flash" data-v="${d.k}" aria-label="Study ${d.t}">Study</button><small>${n==m?'All known':`${n} of ${m} known`}</small></div></div></div>`}).join('')}</div></div></section>`}
-function flashStart(k){const d=deckOf(k),q=(k=='duro'?d.ids:mix(d.ids).sort((a,b)=>!!s.fc[a]-!!s.fc[b]||(s.miss[b]||0)-(s.miss[a]||0))).slice(0,PILE);if(!q.length)return act.home();
+ ${[[1,'Everyday conversations','Real back-and-forth, one line per card and in order: what you say and what they say.'],[0,'Words and phrases','From your lessons. Cards you don’t know yet come up first.']].map(([c,t,p])=>`<h2 class="dh">${t}</h2><p>${p}</p><div class="scenes">${DECKS.filter(d=>!!d.talk==c).map(d=>{const n=known(d),m=d.ids.length;return `<div class="scene"><div class="pic">${paintArt(LOT[d.a][2],LOT[d.a][3])}</div><div><h3>${d.t}</h3><p>${d.d}</p><div class="bar" role="img" aria-label="${n} of ${m} known"><i style="width:${n/m*100}%"></i></div><div class="row"><button class="btn" data-a="flash" data-v="${d.k}" aria-label="Study ${d.t}">Study</button><small>${n==m?'All known':`${n} of ${m} known`}</small></div></div></div>`}).join('')}</div>`).join('')}</div></section>`}
+function flashStart(k){const d=deckOf(k),q=(k=='duro'||d.talk?d.ids:mix(d.ids).sort((a,b)=>!!s.fc[a]-!!s.fc[b]||(s.miss[b]||0)-(s.miss[a]||0))).slice(0,PILE);if(!q.length)return act.home();
  S={kind:'flash',deck:k,q,n:q.length,again:{},ok:0};$('#app').hidden=true;$('#play').hidden=false;flashCard()}
 function flashCard(){const w=W[S.q[0]],en=s.set.enfirst,E=`<div class="big">${w.en}</div>`,M=`${snd(w.id)}<div class="big" lang="es-MX">${w.es}</div>`,P=$('#play');S.up=false;
- P.innerHTML=`<div class="top"><button data-a="quit" aria-label="Leave">${IC.x}</button><div class="bar" role="img" aria-label="${S.n-S.q.length} of ${S.n} done"><i style="width:${(S.n-S.q.length)/S.n*100}%"></i></div></div><div id="body"><h2>${deckOf(S.deck).t}</h2><div class="fcd" data-a="flip"><div><div class="fs">${en?E:M}${reg(w)}</div><div class="fs bk" inert>${en?M:E}<p>${w.y}</p><p>${w.n}</p></div></div></div></div><div id="foot"></div>`;
+ P.innerHTML=`<div class="top"><button data-a="quit" aria-label="Leave">${IC.x}</button><div class="bar" role="img" aria-label="${S.n-S.q.length} of ${S.n} done"><i style="width:${(S.n-S.q.length)/S.n*100}%"></i></div></div><div id="body"><h2>${deckOf(S.deck).t}</h2><div class="fcd" data-a="flip"><div><div class="fs">${w.who?`<span class="tag who">${w.who=='Y'?'You say':'They say'}</span>`:''}${en?E:M}${reg(w)}</div><div class="fs bk" inert>${en?M:E}<p>${w.y}</p>${w.n==w.y?'':`<p>${w.n}</p>`}</div></div></div></div><div id="foot"></div>`;
  flashFoot();P.scrollTop=0;if(!en)tapSay(w.say)}
 function flashFoot(){$('#foot').innerHTML=S.up?'<div class="two2"><button class="btn alt" data-a="fno">Still learning</button><button class="btn" id="go" data-a="fyes">Got it</button></div>':'<div class="two2"><button class="btn" id="go" data-a="flip">Flip the card</button></div>';$('#go').focus({preventScroll:true})}
 function flip(){S.up=!S.up;const [a,b]=document.querySelectorAll('.fs');$('.fcd').classList.toggle('up',S.up);a.inert=S.up;b.inert=!S.up;play('tap');if(S.up==s.set.enfirst)tapSay(W[S.q[0]].say);flashFoot()}
@@ -1313,7 +1506,7 @@ function flashMark(ok){const id=S.q.shift();if(ok){if(!S.again[id]){S.ok++;s.fc[
 let S=null;
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const wc=t=>t.split(' ').length;
-function others(id,n=3){const w=W[id];return UW[w.u].filter(i=>i!=id&&W[i].en!=w.en).map(i=>[Math.abs(W[i].es.length-w.es.length)+Math.random()*14,i]).sort((a,b)=>a[0]-b[0]).slice(0,n).map(x=>x[1])}
+function others(id,n=3){const w=W[id];return (w.k?CONVO.find(d=>d.k==w.k).ids:UW[w.u]).filter(i=>i!=id&&W[i].en!=w.en&&(w.f=='v'||W[i].f!='v')).map(i=>[Math.abs(W[i].es.length-w.es.length)+Math.random()*14,i]).sort((a,b)=>a[0]-b[0]).slice(0,n).map(x=>x[1])}
 const choice=(t,id)=>({t,id,o:mix([id,...others(id)])});
 const core=w=>w.replace(/[¿?¡!,.]/g,'');
 const tiles=id=>{const a=W[id].es.split(' ').map(core);const x=mix(others(id,4).flatMap(i=>W[i].es.split(' ').map(core)).filter(w=>!a.some(b=>strip(b)==strip(w)))).slice(0,3);return{t:'tiles',id,w:mix([...a,...x]),p:[]}};
@@ -1322,6 +1515,7 @@ const sit=(u,l)=>({t:'sit',u,l,o:mix([1,2,3])});
 function build(kind,u,l){
  if(kind=='lesson'){const ids=COURSE[u].L[l].ids,st=[];for(const g of[ids.slice(0,3),ids.slice(3)]){g.forEach(id=>st.push({t:'teach',id}));mix(g).forEach((id,i)=>st.push(choice(i==1&&voice?'hear':'mean',id)))}
   const m=mix(ids).slice(0,5);st.push({t:'match',L:m,R:mix(m),ok:[],a:null});mix(ids).forEach(id=>st.push(hard(id)));st.push(sit(u,l));return st}
+ if(kind=='dia'){const id=u,n=wc(W[id].es);return [{t:'teach',id},choice('mean',id),choice(voice?'hear':'say',id),n>2?tiles(id):choice('say',id),n<7?{t:'type',id}:choice('say',id)]}
  if(kind=='cp')return mix([...COURSE[u].L.flatMap(l=>mix(l.ids).slice(0,2)).map(hard),...[0,1,2,3].map(i=>sit(u,i))]);
  if(kind=='earn'){let ids=seen(u,l).sort((a,b)=>s.box[a][0]-s.box[b][0]);for(const x of toughest())if(ids.length<6)ids.push(...seen(x.u,x.l).filter(i=>!ids.includes(i)));ids=ids.length?ids.slice(0,6):COURSE[u].L[l].ids;
   const st=mix(ids).map((id,i)=>choice(i==2&&voice?'hear':'mean',id));for(let i=0;st.length<(s.done[u+'-'+l]?9:10);i++)st.push(hard(ids[i%ids.length]));if(st.length<10)st.push(sit(u,l));return st}
@@ -1391,7 +1585,7 @@ const norm=t=>strip(t).replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,' ').trim().repl
 function near(a,b){if(Math.abs(a.length-b.length)>1||b.length<6)return false;let i=0;while(i<a.length&&a[i]==b[i])i++;return a.slice(i+1)==b.slice(i+1)||a.slice(i)==b.slice(i+1)||a.slice(i+1)==b.slice(i)}
 function learnt(id,ok){const b=s.box[id];if(!b){S.fresh++;day().words++}const n=b?Math.min(5,Math.max(1,b[0]+(ok?1:-1))):1;s.box[id]=[n,today()+(ok?[0,1,2,4,8,16][n]:0)]}
 // Mistakes per lesson: first-try misses add up, and getting phrases right in practice works them off
-function track(q,ok){const k=q.t=='sit'?q.u+'-'+q.l:W[q.id].u+'-'+W[q.id].l,v=(s.weak[k]||0)+(ok?(S.kind=='lesson'||S.kind=='cp'?0:-.5):1);if(v>0)s.weak[k]=Math.min(99,v);else delete s.weak[k]}
+function track(q,ok){if(q.id&&W[q.id].k)return;const k=q.t=='sit'?q.u+'-'+q.l:W[q.id].u+'-'+W[q.id].l,v=(s.weak[k]||0)+(ok?(S.kind=='lesson'||S.kind=='cp'?0:-.5):1);if(v>0)s.weak[k]=Math.min(99,v);else delete s.weak[k]}
 // The same for single phrases. These fill the trouble deck in Flashcards
 function trouble(id,d){const v=(s.miss[id]||0)+d;if(v>0)s.miss[id]=Math.min(20,v);else delete s.miss[id]}
 const seen=(u,l)=>COURSE[u].L[l].ids.filter(i=>s.box[i]),shaky=(u,l)=>seen(u,l).filter(i=>s.box[i][0]<2).length;
@@ -1425,10 +1619,10 @@ function check(){const q=cur();if(S.end)return;if(S.kind=='place'){if(S.sel!=nul
 function finish(shown){const k=S.kind,d=day();if(!shown){const pct=S.total?S.right/S.total:1,pass=k!='cp'||S.right>=10;let xp=0,g=0;
  if(pass){if(k=='lesson'){xp=10+(pct==1?5:0);const key=S.u+'-'+S.l;g=s.done[key]?2:5;s.done[key]=Math.max(s.done[key]||0,pct==1?3:pct>=.8?2:1);d.les++;if(pct==1){delete s.weak[key];d.perf++;S.card=pull()}}
   else if(k=='cp'){xp=30;g=s.cp[S.u]?5:40;S.won=!s.cp[S.u];s.cp[S.u]=1;UW[S.u].forEach(i=>s.box[i]??=[2,today()+2])}
-  else{xp=k=='reto'?15:8;if(k=='reto')d.reto=1;if(k=='practice'&&s.hearts<MAX)s.hearts++}
+  else{xp=k=='reto'?15:8;if(k=='reto')d.reto=1;if(k=='dia')d.dia=1;if(k=='practice'&&s.hearts<MAX)s.hearts++}
   s.xp+=xp;s.gems+=g;d.xp+=xp;s.hist[ds()]=(s.hist[ds()]||0)+xp;const was=s.last;S.mile=tick();S.newday=was!=s.last}
  d.combo=Math.max(d.combo,S.best);S.end={pct,pass,xp,g};save();if(k!='lesson'){if(pass){play('fanfare',k=='cp');const me=S;setTimeout(()=>S==me&&cheer(k=='cp'?'¡Felicidades! ¡Qué chido!':'¡Muy bien!'),k=='cp'?2700:2100)}else play('bad')}}
- const e=S.end;$('#play').innerHTML=`<div id="body"><div class="end">${S.won?`<div style="zoom:1.5">${lot(S.u)}</div>`:k=='lesson'?`<div class="view">${stage(S.u*4+S.l)}</div>`:pet(e.pass?'wow':'sad')}<h1>${!e.pass?'Almost there':k=='cp'?'Checkpoint passed':k=='lesson'?'Lesson complete':k=='earn'?(s.hearts>=MAX?'Hearts full':'Hearts earned'):k=='practice'?'Practice done':'Challenge done'}</h1><p>${!e.pass?`You got ${S.right} of 12 and need 10. Replay a lesson or two, then try again.`:S.won?`You won the ${COURSE[S.u].card} badge.${S.u<7?` Unit ${S.u+2} is open.`:' You finished the whole course!'}`:k=='earn'?`You earned them back by working on <b>${COURSE[S.u].L[S.l][0]}</b>.${S.back?' Now pick up right where you left off.':''}`:e.pct==1?'Not one mistake. ¡Qué padre!':k=='lesson'?'Your missed phrases will come back in practice. Get every answer right on the first try to win a card pack.':'Your missed phrases will come back in practice.'}</p>${k=='earn'?five(s.hearts):''}${k=='lesson'?`<p><b>Piñata ${S.u*4+S.l+1} of 32:</b> <span lang="es-MX">${PIN[S.u*4+S.l][0]}</span>, the ${PIN[S.u*4+S.l][1]}</p>`:''}${e.pass?`<div class="nums"><div><b>+${e.xp}</b>XP</div><div><b>${Math.round(e.pct*100)}%</b>${k=='cp'?'correct':'first try'}</div>${e.g?`<div><b>+${e.g}</b>gems</div>`:''}</div>`:''}${S.newday?`<p class="gem">${IC.flame}${s.streak} day streak${S.mile?`, plus ${S.mile} bonus gems`:''}</p>`:''}${S.card?'<button class="btn gold" id="go" data-a="pack">Open your card pack</button>':S.back?`<div class="row"><button class="btn" id="go" data-a="resume">${S.back.kind?'Back to my lesson':'Start lesson'}</button><button class="btn alt" data-a="home">Done for now</button></div>`:'<button class="btn" id="go" data-a="home">Continue</button>'}</div></div>`;if(k=='lesson'){land.to($('.view'));if(shown)$('.stage').classList.add('open');else smash()}}
+ const e=S.end;$('#play').innerHTML=`<div id="body"><div class="end">${S.won?`<div style="zoom:1.5">${lot(S.u)}</div>`:k=='lesson'?`<div class="view">${stage(S.u*4+S.l)}</div>`:pet(e.pass?'wow':'sad')}<h1>${!e.pass?'Almost there':k=='cp'?'Checkpoint passed':k=='lesson'?'Lesson complete':k=='earn'?(s.hearts>=MAX?'Hearts full':'Hearts earned'):k=='practice'?'Practice done':k=='dia'?'Phrase learned':'Challenge done'}</h1><p>${!e.pass?`You got ${S.right} of 12 and need 10. Replay a lesson or two, then try again.`:S.won?`You won the ${COURSE[S.u].card} badge.${S.u<7?` Unit ${S.u+2} is open.`:' You finished the whole course!'}`:k=='earn'?`You earned them back by working on <b>${COURSE[S.u].L[S.l][0]}</b>.${S.back?' Now pick up right where you left off.':''}`:k=='dia'?`${es(W[S.u].es)} is in your phrasebook now. A new phrase arrives at midnight.`:e.pct==1?'Not one mistake. ¡Qué padre!':k=='lesson'?'Your missed phrases will come back in practice. Get every answer right on the first try to win a card pack.':'Your missed phrases will come back in practice.'}</p>${k=='earn'?five(s.hearts):''}${k=='lesson'?`<p><b>Piñata ${S.u*4+S.l+1} of 32:</b> <span lang="es-MX">${PIN[S.u*4+S.l][0]}</span>, the ${PIN[S.u*4+S.l][1]}</p>`:''}${e.pass?`<div class="nums"><div><b>+${e.xp}</b>XP</div><div><b>${Math.round(e.pct*100)}%</b>${k=='cp'?'correct':'first try'}</div>${e.g?`<div><b>+${e.g}</b>gems</div>`:''}</div>`:''}${S.newday?`<p class="gem">${IC.flame}${s.streak} day streak${S.mile?`, plus ${S.mile} bonus gems`:''}</p>`:''}${S.card?'<button class="btn gold" id="go" data-a="pack">Open your card pack</button>':S.back?`<div class="row"><button class="btn" id="go" data-a="resume">${S.back.kind?'Back to my lesson':'Start lesson'}</button><button class="btn alt" data-a="home">Done for now</button></div>`:'<button class="btn" id="go" data-a="home">Continue</button>'}</div></div>`;if(k=='lesson'){land.to($('.view'));if(shown)$('.stage').classList.add('open');else smash()}}
 function ask(h,p,b){const d=$('#dlg');d.innerHTML=`<h2>${h}</h2><p>${p}</p><div>${b.map(([a,t,c,x])=>`<button class="btn ${c||''}" data-a="${a}" ${x||''}>${t}</button>`).join('')}</div>`;if(!d.open)d.showModal()}
 
 /* ---------- Conversations ----------
@@ -1592,7 +1786,7 @@ function talkEnd(){const c=TALK[S.c],g=S.mode=='g',bit=g?1:2,n=S.got.filter(Bool
 const act={
  say:e=>say(W[e.dataset.v].say),
  go:e=>{const u=+e.dataset.u,l=+e.dataset.l;l==4?start('cp',u):start('lesson',u,l)},
- practice:()=>start('practice'),reto:()=>start('reto'),earnbox:()=>earnBox(),earn:e=>{const D=$('#dlg'),back=S?.dead?S:D.go?{go:D.go}:null;D.close();start('earn',+e.dataset.u,+e.dataset.l);S.back=back;save()},
+ practice:()=>start('practice'),reto:()=>start('reto'),dia:()=>start('dia',phraseOf(today())),earnbox:()=>earnBox(),earn:e=>{const D=$('#dlg'),back=S?.dead?S:D.go?{go:D.go}:null;D.close();start('earn',+e.dataset.u,+e.dataset.l);S.back=back;save()},
  resume:()=>{const b=S.back;$('#dlg').open&&$('#dlg').close();SP?.cancel();if(b.kind){S=b;S.dead=false;check()}else start('lesson',...b.go)},
  pick:e=>{const q=cur();S.sel=q.o[+e.dataset.i];sayPick(q,S.sel);paint();$('#go').focus({preventScroll:true})},
  put:e=>{const q=cur();q.p.push(+e.dataset.i);tapSay(q.w[+e.dataset.i]);paint()},unput:e=>{cur().p.splice(+e.dataset.i,1);paint()},
